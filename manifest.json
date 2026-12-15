@@ -1,6 +1,6 @@
 {
-  "name": "핏로그 - 운동·식단 관리",
-  "short_name": "핏로그",
+  "name": "프로틴마왕 - 운동·식단 관리",
+  "short_name": "프로틴마왕",
   "id": "./fitlog.html",
   "start_url": "./fitlog.html",
   "scope": "./",

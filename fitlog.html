@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>핏로그 - 운동·식단 관리</title>
+<title>프로틴마왕 - 운동·식단 관리</title>
 <style>
 :root{--bg:#0f1115;--card:#1a1d24;--card2:#242832;--line:#2e3340;--txt:#eef0f4;--sub:#8b92a3;--acc:#4f7cff;--ok:#22c55e;--red:#ef4444;--c:#60a5fa;--p:#f472b6;--f:#fbbf24}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -820,7 +820,7 @@ V.settings=()=>{const g=S.goals;return `
  <button class="btn ghost" onclick="exportData()">📤 백업 파일 내보내기</button>
  <button class="btn ghost" style="margin-top:8px" onclick="$('#imp').click()">📥 백업 파일 불러오기</button><input id="imp" type="file" accept=".json" style="display:none" onchange="importData(this.files[0])">
  <button class="btn red" style="margin-top:8px" onclick="resetAll()">전체 초기화</button></div>
- <div class="sub" style="text-align:center;margin:20px 0">핏로그 · 개인용</div>`};
+ <div class="sub" style="text-align:center;margin:20px 0">😈 프로틴마왕 · 개인용</div>`};
 function setGoal(k,v){S.goals[k]=num(v);save();render()}
 function autoGoal(){const w=num(prompt('현재 체중(kg)을 입력하세요',Object.values(S.weights).pop()||70));if(!w)return;
  const mode=prompt('목표를 선택하세요: 1=감량, 2=유지, 3=증량','2'),kc=Math.round(w*({1:28,2:33,3:38}[mode]||33)/50)*50,p=Math.round(w*2),f=Math.round(kc*.25/9),c=Math.round((kc-p*4-f*9)/4);
