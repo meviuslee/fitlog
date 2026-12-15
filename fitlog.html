@@ -732,13 +732,38 @@ function actCard(d,showBtns){
  <div class="card" style="background:var(--card2);padding:10px;margin:0"><div class="sub">❤️ 평균 심박</div><b>${a.hrAvg?Math.round(a.hrAvg):'-'}</b><span class="sub"> bpm</span></div></div>
  ${a.ex&&a.ex.length?`<div style="margin-top:8px">${a.ex.map(e=>`<span class="tag">⌚ ${esc(e.type)} ${Math.round(e.min)}분 · ${Math.round(e.kcal)}kcal</span>`).join('')}</div>`:''}
  ${a.hrMin?`<div class="sub" style="margin-top:6px">심박 최저 ${a.hrMin} · 최고 ${a.hrMax} bpm</div>`:''}
- ${showBtns?`<div class="grid2" style="margin-top:12px"><button class="btn ghost sm" onclick="editAct('${d}')">✏️ 직접 입력</button><button class="btn sm" onclick="openSync()">⌚ 삼성 헬스 가져오기</button></div>`:''}`}
+ ${showBtns?`<div class="grid2" style="margin-top:12px"><button class="btn ghost sm" onclick="editAct('${d}')">✏️ 직접 입력</button><button class="btn sm" onclick="openSync()">⌚ 삼성 헬스 ${window.ProteinApp?'연동':'가져오기'}</button></div>`:''}`}
 function editAct(d){const a=act(d)||{};openModal(`<h3>활동량 직접 입력</h3><div class="sub">${kdate(d)}</div>
  <div class="grid2"><div><label>걸음 수</label><input id="as" type="number" inputmode="numeric" value="${a.steps||''}"></div><div><label>활동 소모 (kcal)</label><input id="ak" type="number" inputmode="numeric" value="${a.kcal||''}"></div>
  <div><label>운동 시간 (분)</label><input id="am" type="number" inputmode="numeric" value="${a.exMin||''}"></div><div><label>평균 심박 (bpm)</label><input id="ah" type="number" inputmode="numeric" value="${a.hrAvg||''}"></div></div>
  <div class="grid2"><button class="btn ghost" onclick="closeModal()">취소</button><button class="btn" onclick="saveAct('${d}')">저장</button></div>`)}
 function saveAct(d){const a=S.activity[d]||(S.activity[d]={});Object.assign(a,{steps:num($('#as').value),kcal:num($('#ak').value),exMin:num($('#am').value),hrAvg:num($('#ah').value),src:'직접 입력'});a.exKcal=0;save();closeModal();render()}
-function openSync(){openModal(`<div class="row between"><h3>⌚ 갤럭시워치 · 삼성 헬스</h3><button class="x" onclick="closeModal()">✕</button></div>
+/* ---------- 안드로이드 앱: Health Connect 자동 연동 ---------- */
+const NATIVE=window.ProteinApp||null;
+let hcLast=0,hcManual=false;
+function hcSync(manual){if(!NATIVE)return;if(!manual&&Date.now()-hcLast<5*60000)return;hcLast=Date.now();hcManual=!!manual;try{NATIVE.syncHealth(30)}catch(e){}}
+function hcConnect(){if(!NATIVE)return;S.hcOn=1;save();hcManual=true;NATIVE.requestHealth(30)}
+window.onAppResume=()=>{if(S.hcOn)hcSync()};
+window.onHealthData=o=>{
+ if(!o||o.error){if(hcManual)alert(o&&o.error==='unavailable'?'Health Connect를 사용할 수 없어요.\n휴대폰에 Health Connect가 설치·업데이트되어 있는지 확인해 주세요.':'삼성 헬스 데이터를 읽지 못했어요.\n'+(o&&o.error||''));hcManual=false;return}
+ const days=o.days||{};let n=0;
+ for(const d in days){const v=days[d],a=S.activity[d]||(S.activity[d]={});if(a.src==='직접 입력'&&!v.steps)continue;
+  a.src='삼성 헬스 (자동)';n++;
+  if(v.steps!=null)a.steps=v.steps;if(v.kcal!=null)a.kcal=v.kcal;if(v.dist!=null)a.dist=v.dist;
+  if(v.hrAvg!=null){a.hrAvg=v.hrAvg;a.hrMin=v.hrMin;a.hrMax=v.hrMax}
+  if(v.ex){a.ex=v.ex;a.exMin=Math.round(v.ex.reduce((x,e)=>x+e.min,0));a.exKcal=Math.round(v.ex.reduce((x,e)=>x+e.kcal,0))}}
+ let wn=0;const w=o.weights||{};for(const d in w)if(!S.weights[d]){S.weights[d]=w[d];wn++}
+ S.lastSync=new Date().toISOString();S.hcMissing=o.missing||[];save();render();
+ if(hcManual){closeModal();alert(o.granted?`동기화 완료!\n${n}일치 활동 데이터${wn?`, 체중 ${wn}건`:''}`:'권한이 허용되지 않았어요.\n휴대폰 설정 → Health Connect → 앱 권한 → 프로틴마왕에서 허용해 주세요.')}
+ hcManual=false};
+function openHcSync(){const st=NATIVE.healthStatus(),last=S.lastSync?new Date(S.lastSync).toLocaleString('ko-KR'):'없음';
+ openModal(`<div class="row between"><h3>⌚ 삼성 헬스 자동 연동</h3><button class="x" onclick="closeModal()">✕</button></div>
+ <div class="sub" style="line-height:1.7">갤럭시워치 → 삼성 헬스 → <b style="color:var(--txt)">Health Connect</b>를 거쳐 걸음 수, 활동 칼로리, 거리, 심박, 운동, 체중을 최근 30일치 자동으로 가져와요. 앱을 열 때마다 새로 읽어요.<br><br>
+ <b style="color:var(--txt)">처음 한 번:</b> 삼성 헬스 → 설정 → <b style="color:var(--txt)">Health Connect</b> → 데이터 공유를 켜 주세요.</div>
+ <div class="card" style="background:var(--card2);margin:12px 0"><div class="sub">상태: ${st==='available'?(S.hcOn?'✅ 연결됨':'연결 전'):st==='update_required'?'⚠️ Health Connect 업데이트 필요':'⚠️ Health Connect 없음'}<br>마지막 동기화: ${last}${S.hcMissing&&S.hcMissing.length?`<br>허용 안 된 항목: ${S.hcMissing.join(', ')}`:''}</div></div>
+ ${S.hcOn?`<button class="btn" onclick="hcSync(true)">🔄 지금 동기화</button><button class="btn ghost" style="margin-top:8px" onclick="hcConnect()">권한 다시 설정</button>`:`<button class="btn" onclick="hcConnect()">⌚ Health Connect 연결하기</button>`}
+ <button class="btn ghost" style="margin-top:8px" onclick="openSync(true)">📂 CSV 파일로 가져오기 (예전 방식)</button>`)}
+function openSync(csv){if(NATIVE&&!csv)return openHcSync();openModal(`<div class="row between"><h3>⌚ 갤럭시워치 · 삼성 헬스</h3><button class="x" onclick="closeModal()">✕</button></div>
  <div class="sub" style="line-height:1.7">갤럭시워치 기록은 휴대폰의 <b style="color:var(--txt)">삼성 헬스</b>에 모여요. 삼성 헬스에서 데이터를 내려받은 뒤 여기로 가져오면 걸음 수, 활동 칼로리, 운동, 심박, 체중이 날짜별로 들어가요.<br><br>
  <b style="color:var(--txt)">1.</b> 삼성 헬스 앱 → 오른쪽 위 ⋮ (또는 ☰) → <b style="color:var(--txt)">설정</b><br>
  <b style="color:var(--txt)">2.</b> <b style="color:var(--txt)">개인 데이터 다운로드</b> → 다운로드 → 본인 인증<br>
@@ -825,11 +850,12 @@ function setGoal(k,v){S.goals[k]=num(v);save();render()}
 function autoGoal(){const w=num(prompt('현재 체중(kg)을 입력하세요',Object.values(S.weights).pop()||70));if(!w)return;
  const mode=prompt('목표를 선택하세요: 1=감량, 2=유지, 3=증량','2'),kc=Math.round(w*({1:28,2:33,3:38}[mode]||33)/50)*50,p=Math.round(w*2),f=Math.round(kc*.25/9),c=Math.round((kc-p*4-f*9)/4);
  Object.assign(S.goals,{kcal:kc,p,f,c});save();render()}
-function exportData(){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`fitlog-backup-${today()}.json`;a.click()}
+function exportData(){if(NATIVE){NATIVE.saveFile(`fitlog-backup-${today()}.json`,JSON.stringify(S,null,1));return}const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`fitlog-backup-${today()}.json`;a.click()}
 function importData(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.routines||!d.logs)throw 0;if(confirm('현재 데이터를 백업 파일로 덮어쓸까요?')){S=Object.assign(JSON.parse(JSON.stringify(DEF)),d);migrate();save();render();alert('불러오기 완료')}}catch(e){alert('올바른 백업 파일이 아니에요')}};r.readAsText(f)}
 function resetAll(){if(confirm('모든 기록을 삭제할까요? 되돌릴 수 없어요.')&&confirm('정말 삭제할까요?')){try{localStorage.removeItem(KEY)}catch(e){}S=load();render()}}
 
 render();
+if(NATIVE&&S.hcOn)hcSync();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
