@@ -293,7 +293,10 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .fav.mine{background:#d6b47c1a;border-color:#d6b47c40;color:var(--acc)}
 .fin{flex:1;min-width:0}.fin b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fin .sub{font-size:11px;margin-top:3px;display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden}
-.fin .fm{gap:7px}
+.fin .sub.fsub2{margin-top:2px}
+.mline{display:inline-flex;gap:8px;font-variant-numeric:tabular-nums;color:#b9b3a8}
+.mline span{display:inline-flex;align-items:baseline;gap:2px}
+.mline em{font-style:normal;font-weight:700;font-size:10px;padding:0 4px;border-radius:4px;background:#ffffff0a;line-height:15px}
 .fkc{text-align:right;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.fkc small{display:block;font-size:10px;color:var(--sub);font-weight:400}
 .fempty,.fload{text-align:center;padding:26px 0 20px;font-size:26px}.fempty b{display:block;font-size:15px;margin:8px 0 4px}.fempty .sub{font-size:12px;line-height:1.6}
 .fload{font-size:14px;color:var(--sub)}.fload i{display:block;width:26px;height:26px;margin:0 auto 10px;border-radius:50%;border:2.5px solid #d6b47c33;border-top-color:var(--acc);animation:spin .8s linear infinite}
@@ -882,7 +885,8 @@ function setWater(n){day(dietDate).water=n;save();render()}
 function delFood(m,i){day(dietDate).meals[m].splice(i,1);save();render()}
 /* 식단 추가 창 공통 머리글 */
 const fhead=(t,sub,back)=>`<div class="fh">${back?`<button class="fbk" onclick="${back}" aria-label="뒤로">${ico('l')}</button>`:`<div class="mi">${MEAL_IC[foodMeal]||'🍽'}</div>`}<div style="flex:1;min-width:0"><h3>${t}</h3>${sub?`<div class="sub">${sub}</div>`:''}</div><button class="x" onclick="closeModal()" aria-label="닫기">✕</button></div>`;
-const macroLine=(c,p,f)=>`<span class="fm"><span><i style="background:var(--c)"></i>${c}</span><span><i style="background:var(--p)"></i>${p}</span><span><i style="background:var(--f)"></i>${f}</span></span>`;
+/* 탄단지: 식단 화면과 같은 색의 이름 + 함량(g) */
+const macroLine=(c,p,f)=>`<span class="mline"><span><em style="color:var(--c)">탄</em>${r1(+c||0)}g</span><span><em style="color:var(--p)">단</em>${r1(+p||0)}g</span><span><em style="color:var(--f)">지</em>${r1(+f||0)}g</span></span>`;
 function openFood(m){foodMeal=m;openModal(`${fhead(`${m} 추가`,`${dietDate===today()?'오늘':kdate(dietDate)} · 지금 ${Math.round(day(dietDate).meals[m].reduce((a,i)=>a+i.kcal*i.q,0))}kcal`)}
  <div class="ptile"><button onclick="startPhoto('food')"><span>📷</span><b>음식 사진</b><small>찍으면 칼로리 자동 계산</small></button><button onclick="startPhoto('label')"><span>🏷</span><b>영양성분표</b><small>포장지 표를 읽어서 저장</small></button></div>
  <div class="fsearch">${ico('search')}<input id="fq" placeholder="음식·제품 검색 (예: 신라면, 비비고 만두)" oninput="$('#fqx').style.display=this.value?'flex':'none';clearTimeout(fqT);fqT=setTimeout(filterFood,180)"><button id="fqx" style="display:none" onclick="$('#fq').value='';this.style.display='none';filterFood();$('#fq').focus()" aria-label="지우기">✕</button></div>
@@ -903,10 +907,10 @@ function searchFDB(q,max=60){if(!FDB||!q)return [];const ts=q.toLowerCase().spli
  return out}
 function filterFood(){const el=$('#flist');if(!el)return;const q=$('#fq').value.trim();
  const mf=S.foodDB.map((f,i)=>[f,i]).filter(([f])=>f.name.includes(q));
- const mine=mf.length?`<div class="fsec"><span>★ 내 음식</span><em>${mf.length}</em></div>`+mf.map(([f,i])=>`<div class="fitem" onclick="chooseFood(${i})"><span class="fav mine">${esc([...f.name][0]||'?')}</span><div class="fin"><b>${esc(f.name)}</b><div class="sub">${esc(f.unit)} · ${macroLine(f.c,f.p,f.f)}</div></div><div class="fkc">${f.kcal}<small>kcal</small></div></div>`).join(''):'';
+ const mine=mf.length?`<div class="fsec"><span>★ 내 음식</span><em>${mf.length}</em></div>`+mf.map(([f,i])=>`<div class="fitem" onclick="chooseFood(${i})"><span class="fav mine">${esc([...f.name][0]||'?')}</span><div class="fin"><b>${esc(f.name)}</b><div class="sub">${esc(f.unit)} 기준</div><div class="sub fsub2">${macroLine(f.c,f.p,f.f)}</div></div><div class="fkc">${f.kcal}<small>kcal</small></div></div>`).join(''):'';
  let prod='';
  if(q){if(!FDB)prod=`<div class="fload"><i></i>시중 제품 목록 불러오는 중…<div class="sub" style="font-size:11px">처음 한 번만 받아요 (약 8MB)</div></div>`;
-  else{fdbRes=searchFDB(q);prod=fdbRes.length?`<div class="fsec"><span>시중 제품 · 식약처 DB</span><em>${fdbRes.length>=60?'상위 60':fdbRes.length}</em></div>`+fdbRes.map((x,i)=>`<div class="fitem" onclick="chooseProd(${i})"><span class="fav">${esc([...(x[1]||x[0])][0]||'?')}</span><div class="fin"><b>${esc(x[0])}</b><div class="sub">${x[1]?esc(x[1])+' · ':''}${macroLine(x[4],x[5],x[6])}</div></div><div class="fkc">${x[3]}<small>kcal/100${x[2]}</small></div></div>`).join('')+(fdbRes.length>=60?'<div class="sub" style="text-align:center;font-size:12px;padding:10px 0">더 자세히 검색하면 원하는 제품을 찾기 쉬워요</div>':''):''}}
+  else{fdbRes=searchFDB(q);prod=fdbRes.length?`<div class="fsec"><span>시중 제품 · 식약처 DB</span><em>${fdbRes.length>=60?'상위 60':fdbRes.length}</em></div>`+fdbRes.map((x,i)=>`<div class="fitem" onclick="chooseProd(${i})"><span class="fav">${esc([...(x[1]||x[0])][0]||'?')}</span><div class="fin"><b>${esc(x[0])}</b><div class="sub">${x[1]?esc(x[1])+' · ':''}100${x[2]} 기준</div><div class="sub fsub2">${macroLine(x[4],x[5],x[6])}</div></div><div class="fkc">${x[3]}<small>kcal/100${x[2]}</small></div></div>`).join('')+(fdbRes.length>=60?'<div class="sub" style="text-align:center;font-size:12px;padding:10px 0">더 자세히 검색하면 원하는 제품을 찾기 쉬워요</div>':''):''}}
  el.innerHTML=mine+prod||(q&&FDB?'<div class="fempty">🔍<b>검색 결과가 없어요</b><div class="sub">다른 이름으로 찾거나 직접 입력해 보세요</div></div>':'<div class="fempty">🍽<b>무엇을 드셨나요?</b><div class="sub">음식이나 제품 이름을 검색해 보세요<br>식약처 가공식품 약 33만 개를 찾을 수 있어요</div></div>')}
 /* 양 선택 창 공통: 큰 칼로리 + 탄단지 3칸 */
 const nutBox=v=>`<div class="nbox"><div class="nk">${v.kcal.toLocaleString()}<small>kcal</small></div><div class="nm"><div><i style="background:var(--c)"></i><b>${v.c}<small>g</small></b><span>탄수</span></div><div><i style="background:var(--p)"></i><b>${v.p}<small>g</small></b><span>단백질</span></div><div><i style="background:var(--f)"></i><b>${v.f}<small>g</small></b><span>지방</span></div></div></div>`;
