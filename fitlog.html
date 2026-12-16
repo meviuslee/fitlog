@@ -224,6 +224,17 @@ nav button.on::before{content:"";position:absolute;top:-9px;width:22px;height:2p
 .rmv .ic{width:15px;height:15px;stroke-width:2.6}
 .srow em .ic,.dplan>span .ic{width:18px;height:18px}
 .rgo .ic{width:14px;height:14px}
+/* 숫자 칸: 기본 스핀 화살표 숨기고 금색 버튼 사용 */
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.gin.has-stp input{padding-right:78px}
+.gin.has-stp>span{right:44px}
+.gm .gin.has-stp input{padding-right:52px;padding-left:10px}.gm .gin.has-stp>span{right:34px}
+.stp{position:absolute;right:5px;top:5px;bottom:5px;width:30px;display:flex;flex-direction:column;gap:2px}
+.gm .stp{width:24px}
+.stp button{flex:1;border:0;border-radius:7px;background:#d6b47c14;box-shadow:inset 0 0 0 1px #d6b47c33;color:var(--acc);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .15s,transform .1s}
+.stp button .ic{width:13px;height:13px;stroke-width:2.8}
+.stp button:active{background:var(--gold);color:var(--ink);transform:scale(.92)}
 /* 홈 화면 */
 .hhero{background:radial-gradient(120% 90% at 100% 0%,#d6b47c26,transparent 60%),var(--card);padding:20px 18px 16px}
 .hh{font-size:14px;color:var(--sub);margin-top:2px;font-weight:500;white-space:nowrap}.hh b{font-size:24px;color:var(--txt);font-weight:800;letter-spacing:-.03em;margin-right:2px}
@@ -580,9 +591,16 @@ const TABS=[['home','🏠','홈'],['workout','🏋️','운동'],['diet','🍽�
 function render(){
  const titles={home:'오늘',workout:S.active?'운동 중':'운동 루틴',diet:'식단',stats:'기록',settings:'설정'};
  $('#title').textContent=titles[tab];$('#hdate').textContent=kdate(today());
- $('#main').innerHTML=V[tab]();
+ $('#main').innerHTML=V[tab]();addSteppers($('#main'));
  $('#nav').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="go('${t[0]}')"><i>${t[1]}</i>${t[2]}</button>`).join('');
 }
+/* 숫자 칸 오른쪽의 금색 올림·내림 버튼 (단위에 맞는 간격으로 증감) */
+const STEP={kcal:50,g:5,잔:1,보:500,초:15,kg:.5};
+function addSteppers(root){root.querySelectorAll('.gin').forEach(g=>{if(g.querySelector('.stp'))return;const inp=g.querySelector('input[type=number]');if(!inp)return;
+ const u=(g.querySelector('span')||{}).textContent||'',st=STEP[u.trim()]||1;g.classList.add('has-stp');
+ const d=document.createElement('div');d.className='stp';d.innerHTML=`<button type="button" aria-label="올리기">${ico('u')}</button><button type="button" aria-label="내리기">${ico('d')}</button>`;
+ d.querySelectorAll('button').forEach((b,i)=>b.addEventListener('click',()=>{const v=Math.max(0,Math.round(((+inp.value||0)+(i?-st:st))/st)*st);inp.value=+v.toFixed(2);inp.dispatchEvent(new Event('change',{bubbles:true}))}));
+ g.appendChild(d)})}
 function day(d){if(!S.diet[d])S.diet[d]={meals:{아침:[],점심:[],저녁:[],간식:[]},water:0};return S.diet[d]}
 function sumDay(d){const t={kcal:0,c:0,p:0,f:0};const x=S.diet[d];if(!x)return t;Object.values(x.meals).flat().forEach(i=>{for(const k in t)t[k]+=i[k]*i.q});return t}
 function hasDiet(d){const x=S.diet[d];return x&&Object.values(x.meals).some(a=>a.length)}
