@@ -260,6 +260,47 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .sechd span{color:var(--sub)}.sechd span .ic{width:16px;height:16px}
 .hw .big{font-size:28px}
 .spark{width:110px;height:36px}
+/* 식단 추가 창 */
+.fh{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.fh h3{margin:0;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fh .sub{font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fbk{width:40px;height:40px;flex:none;border-radius:13px;border:1px solid #ffffff14;background:#ffffff08;color:var(--txt);display:flex;align-items:center;justify-content:center;cursor:pointer}.fbk .ic{width:18px;height:18px}
+.ptile{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ptile button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border-radius:18px;text-align:left;font-family:inherit;cursor:pointer;color:var(--txt);background:#ffffff06;border:1px solid #ffffff12;transition:transform .12s}
+.ptile button:first-child{background:radial-gradient(120% 120% at 100% 0%,#d6b47c33,#d6b47c0a 70%);border-color:#d6b47c55}
+.ptile button:active{transform:scale(.97)}
+.ptile span{font-size:22px;margin-bottom:4px}.ptile b{font-size:15px}.ptile small{font-size:11px;color:var(--sub)}
+.fsearch{position:relative;margin-top:14px}
+.fsearch>.ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--acc);pointer-events:none}
+.fsearch input{padding-left:42px;padding-right:40px;border-radius:14px}
+.fsearch button{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;border:0;background:#ffffff14;color:var(--sub);font-size:11px;align-items:center;justify-content:center;cursor:pointer}
+.flist{max-height:46vh;margin:8px 0 4px}
+.fsec{display:flex;align-items:center;justify-content:space-between;margin:12px 2px 2px;font-size:11px;color:var(--sub);letter-spacing:.05em}
+.fsec em{font-style:normal;font-size:10px;padding:2px 8px;border-radius:999px;background:#ffffff0a}
+.fitem{gap:12px;padding:11px 2px;border-radius:12px;transition:background .15s}
+.fitem:active{background:#ffffff08}
+.fav{width:36px;height:36px;flex:none;border-radius:12px;background:#ffffff08;border:1px solid #ffffff10;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--sub)}
+.fav.mine{background:#d6b47c1a;border-color:#d6b47c40;color:var(--acc)}
+.fin{flex:1;min-width:0}.fin b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fin .sub{font-size:11px;margin-top:3px;display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden}
+.fin .fm{gap:7px}
+.fkc{text-align:right;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.fkc small{display:block;font-size:10px;color:var(--sub);font-weight:400}
+.fempty,.fload{text-align:center;padding:26px 0 20px;font-size:26px}.fempty b{display:block;font-size:15px;margin:8px 0 4px}.fempty .sub{font-size:12px;line-height:1.6}
+.fload{font-size:14px;color:var(--sub)}.fload i{display:block;width:26px;height:26px;margin:0 auto 10px;border-radius:50%;border:2.5px solid #d6b47c33;border-top-color:var(--acc);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.nbox{border-radius:20px;padding:18px 16px 14px;text-align:center;background:radial-gradient(120% 100% at 50% 0%,#d6b47c1f,transparent 70%),#ffffff05;border:1px solid #d6b47c26}
+.nk{font-size:38px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}.nk small{font-size:14px;color:var(--sub);font-weight:500;margin-left:4px}
+.nm{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px;padding-top:12px;border-top:1px solid #ffffff0d}
+.nm>div{font-size:12px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:1px}.nm>div+div{border-left:1px solid #ffffff0d}
+.nm i{width:6px;height:6px;border-radius:3px;margin-bottom:4px}.nm b{font-size:17px;color:var(--txt);font-variant-numeric:tabular-nums}.nm b small{font-size:11px;color:var(--sub);font-weight:500;margin-left:1px}.nm span{font-size:11px}
+.chips.amt{margin:6px 0 8px}
+.bigin{font-size:20px!important;font-weight:700;text-align:center}
+.swr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 0;padding:12px 14px;border-radius:14px;background:#ffffff05;border:1px solid #ffffff0d;font-size:14px;color:var(--txt);cursor:pointer}
+.swr input{position:absolute;opacity:0;width:0;height:0}
+.swr i{width:44px;height:26px;flex:none;border-radius:13px;background:#ffffff1a;position:relative;transition:background .2s}
+.swr i:after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 2px 6px #0006}
+.swr input:checked+i{background:var(--gold)}.swr input:checked+i:after{transform:translateX(18px)}
+.fadd{padding:16px;font-size:16px}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
 /* 기록 화면 */
 .big small{font-size:13px;color:var(--sub);font-weight:500;margin-left:3px}
 .h2s{font-size:12px;color:var(--sub);font-weight:400;margin-left:6px}
@@ -592,7 +633,7 @@ const num=v=>{const n=parseFloat(v);return isNaN(n)?0:n};
 let tab='home',dietDate=today(),calM=new Date(),selDay=today(),restEnd=0,pickCb=null,pickPart='가슴',editR=null,foodMeal='아침';
 
 /* ---------- 공통 ---------- */
-function openModal(h){$('#modal').innerHTML=`<div class="sheet">${h}</div>`;$('#modal').classList.add('on')}
+function openModal(h){$('#modal').innerHTML=`<div class="sheet">${h}</div>`;$('#modal').classList.add('on');addSteppers($('#modal'))}
 function closeModal(){$('#modal').classList.remove('on')}
 function go(t){tab=t;render();scrollTo(0,0)}
 const TABS=[['home','🏠','홈'],['workout','🏋️','운동'],['diet','🍽️','식단'],['stats','📅','기록'],['settings','⚙️','설정']];
@@ -603,7 +644,7 @@ function render(){
  $('#nav').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="go('${t[0]}')"><i>${t[1]}</i>${t[2]}</button>`).join('');
 }
 /* 숫자 칸 오른쪽의 금색 올림·내림 버튼 (단위에 맞는 간격으로 증감) */
-const STEP={kcal:50,g:5,잔:1,보:500,초:15,kg:.5};
+const STEP={kcal:50,g:5,ml:10,잔:1,보:500,초:15,kg:.5,배:.5};
 function addSteppers(root){root.querySelectorAll('.gin').forEach(g=>{if(g.querySelector('.stp'))return;const inp=g.querySelector('input[type=number]');if(!inp)return;
  const u=(g.querySelector('span')||{}).textContent||'',st=STEP[u.trim()]||1;g.classList.add('has-stp');
  const d=document.createElement('div');d.className='stp';d.innerHTML=`<button type="button" aria-label="올리기">${ico('u')}</button><button type="button" aria-label="내리기">${ico('d')}</button>`;
@@ -621,7 +662,7 @@ function macroBars(t){const g=S.goals;return [['탄수화물','c','--c'],['단�
 const V={};
 /* ---------- 홈 ---------- */
 /* 앱 공통 화살표 아이콘 (모두 같은 선 굵기·모양): ico('r'|'l'|'u'|'d'|'play') */
-function ico(d,cls=''){if(d==='play')return `<svg class="ic ${cls}" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+function ico(d,cls=''){if(d==='search')return `<svg class="ic ${cls}" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>`;if(d==='play')return `<svg class="ic ${cls}" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
  return `<svg class="ic ${cls}" viewBox="0 0 24 24" style="transform:rotate(${{r:0,d:90,l:180,u:270}[d]||0}deg)"><path d="M9.5 6l6 6-6 6"/></svg>`}
 /* 증감 표시: 값이 줄면 아래 화살표 */
 const trend=v=>v>0?ico('u','tr'):v<0?ico('d','tr'):'';
@@ -828,10 +869,14 @@ V.diet=()=>{
  <button class="card dplan" onclick="openPlans()"><div class="mi">📋</div><div style="flex:1;text-align:left"><b>추천 식단</b><div class="sub">다이어트 · 벌크업 식단을 한 번에 넣기</div></div><span style="color:var(--acc)">${ico('r')}</span></button>`};
 function setWater(n){day(dietDate).water=n;save();render()}
 function delFood(m,i){day(dietDate).meals[m].splice(i,1);save();render()}
-function openFood(m){foodMeal=m;openModal(`<div class="row between"><h3>${m} 추가</h3><button class="x" onclick="closeModal()">✕</button></div>
- <div class="grid2" style="margin-bottom:12px"><button class="btn" style="padding:14px 8px" onclick="startPhoto('food')">📷 음식 사진<div style="font-size:11px;font-weight:400;opacity:.85">찍으면 칼로리 자동 계산</div></button><button class="btn ghost" style="padding:14px 8px" onclick="startPhoto('label')">🏷 영양성분표<div style="font-size:11px;font-weight:400;opacity:.85">포장지 표를 읽어서 저장</div></button></div>
- <input id="fq" placeholder="🔍 음식·제품 검색 (예: 신라면, 비비고 만두)" oninput="clearTimeout(fqT);fqT=setTimeout(filterFood,180)"><div id="flist" class="flist"></div>
- <button class="btn ghost" onclick="customFood()">✏️ 직접 입력하기</button>`);filterFood();loadFDB().then(()=>{if($('#fq'))filterFood()}).catch(()=>{})}
+/* 식단 추가 창 공통 머리글 */
+const fhead=(t,sub,back)=>`<div class="fh">${back?`<button class="fbk" onclick="${back}" aria-label="뒤로">${ico('l')}</button>`:`<div class="mi">${MEAL_IC[foodMeal]||'🍽'}</div>`}<div style="flex:1;min-width:0"><h3>${t}</h3>${sub?`<div class="sub">${sub}</div>`:''}</div><button class="x" onclick="closeModal()" aria-label="닫기">✕</button></div>`;
+const macroLine=(c,p,f)=>`<span class="fm"><span><i style="background:var(--c)"></i>${c}</span><span><i style="background:var(--p)"></i>${p}</span><span><i style="background:var(--f)"></i>${f}</span></span>`;
+function openFood(m){foodMeal=m;openModal(`${fhead(`${m} 추가`,`${dietDate===today()?'오늘':kdate(dietDate)} · 지금 ${Math.round(day(dietDate).meals[m].reduce((a,i)=>a+i.kcal*i.q,0))}kcal`)}
+ <div class="ptile"><button onclick="startPhoto('food')"><span>📷</span><b>음식 사진</b><small>찍으면 칼로리 자동 계산</small></button><button onclick="startPhoto('label')"><span>🏷</span><b>영양성분표</b><small>포장지 표를 읽어서 저장</small></button></div>
+ <div class="fsearch">${ico('search')}<input id="fq" placeholder="음식·제품 검색 (예: 신라면, 비비고 만두)" oninput="$('#fqx').style.display=this.value?'flex':'none';clearTimeout(fqT);fqT=setTimeout(filterFood,180)"><button id="fqx" style="display:none" onclick="$('#fq').value='';this.style.display='none';filterFood();$('#fq').focus()" aria-label="지우기">✕</button></div>
+ <div id="flist" class="flist"></div>
+ <button class="srow" onclick="customFood()"><span>✏️</span><div><b>직접 입력하기</b><div class="sub">이름과 칼로리·탄단지를 직접 적어요</div></div><em>${ico('r')}</em></button>`);filterFood();loadFDB().then(()=>{if($('#fq'))filterFood()}).catch(()=>{})}
 /* 시중 제품 DB (식약처 가공식품 영양성분, tools/build-food-db.js 로 생성). 한 줄: 이름\t제조사\tg|ml\tkcal\t탄\t단\t지\t1회량\t총량 (100g/ml 기준) */
 const FOODDB_VER='2026-12';let FDB=null,fdbP=null,fdbRes=[],fqT=0;
 function loadFDB(){if(FDB)return Promise.resolve(FDB);if(!fdbP)fdbP=fetch('fooddb.txt?v='+FOODDB_VER).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(t=>FDB=t).catch(e=>{fdbP=null;throw e});return fdbP}
@@ -846,35 +891,46 @@ function searchFDB(q,max=60){if(!FDB||!q)return [];const ts=q.toLowerCase().spli
   if(e<0)break;i=e+1}
  return out}
 function filterFood(){const el=$('#flist');if(!el)return;const q=$('#fq').value.trim();
- const mine=S.foodDB.map((f,i)=>[f,i]).filter(([f])=>f.name.includes(q)).map(([f,i])=>`<div class="fitem" onclick="chooseFood(${i})"><div><b>${esc(f.name)}</b><div class="sub">${esc(f.unit)} · 탄${f.c} 단${f.p} 지${f.f}</div></div><span>${f.kcal}kcal</span></div>`).join('');
+ const mf=S.foodDB.map((f,i)=>[f,i]).filter(([f])=>f.name.includes(q));
+ const mine=mf.length?`<div class="fsec"><span>★ 내 음식</span><em>${mf.length}</em></div>`+mf.map(([f,i])=>`<div class="fitem" onclick="chooseFood(${i})"><span class="fav mine">${esc([...f.name][0]||'?')}</span><div class="fin"><b>${esc(f.name)}</b><div class="sub">${esc(f.unit)} · ${macroLine(f.c,f.p,f.f)}</div></div><div class="fkc">${f.kcal}<small>kcal</small></div></div>`).join(''):'';
  let prod='';
- if(q){if(!FDB)prod=`<div class="empty" style="padding:14px 0">시중 제품 목록 불러오는 중…<div style="font-size:11px">처음 한 번만 받아요 (약 8MB)</div></div>`;
-  else{fdbRes=searchFDB(q);prod=fdbRes.length?`<div class="sub" style="margin:14px 4px 2px;font-size:12px;letter-spacing:.04em">시중 제품 · 식약처 DB${fdbRes.length>=60?' (상위 60개, 더 자세히 검색해 보세요)':''}</div>`+fdbRes.map((x,i)=>`<div class="fitem" onclick="chooseProd(${i})"><div style="min-width:0"><b>${esc(x[0])}</b><div class="sub">${x[1]?esc(x[1])+' · ':''}100${x[2]}당 탄${x[4]} 단${x[5]} 지${x[6]}</div></div><span style="white-space:nowrap;padding-left:8px">${x[3]}kcal<div class="sub" style="font-size:11px;text-align:right">/100${x[2]}</div></span></div>`).join(''):''}}
- el.innerHTML=(mine||'')+prod||(q&&FDB?'<div class="empty">검색 결과가 없어요</div>':mine?'':'<div class="empty">음식이나 제품 이름을 검색해 보세요</div>')}
+ if(q){if(!FDB)prod=`<div class="fload"><i></i>시중 제품 목록 불러오는 중…<div class="sub" style="font-size:11px">처음 한 번만 받아요 (약 8MB)</div></div>`;
+  else{fdbRes=searchFDB(q);prod=fdbRes.length?`<div class="fsec"><span>시중 제품 · 식약처 DB</span><em>${fdbRes.length>=60?'상위 60':fdbRes.length}</em></div>`+fdbRes.map((x,i)=>`<div class="fitem" onclick="chooseProd(${i})"><span class="fav">${esc([...(x[1]||x[0])][0]||'?')}</span><div class="fin"><b>${esc(x[0])}</b><div class="sub">${x[1]?esc(x[1])+' · ':''}${macroLine(x[4],x[5],x[6])}</div></div><div class="fkc">${x[3]}<small>kcal/100${x[2]}</small></div></div>`).join('')+(fdbRes.length>=60?'<div class="sub" style="text-align:center;font-size:12px;padding:10px 0">더 자세히 검색하면 원하는 제품을 찾기 쉬워요</div>':''):''}}
+ el.innerHTML=mine+prod||(q&&FDB?'<div class="fempty">🔍<b>검색 결과가 없어요</b><div class="sub">다른 이름으로 찾거나 직접 입력해 보세요</div></div>':'<div class="fempty">🍽<b>무엇을 드셨나요?</b><div class="sub">음식이나 제품 이름을 검색해 보세요<br>식약처 가공식품 약 33만 개를 찾을 수 있어요</div></div>')}
+/* 양 선택 창 공통: 큰 칼로리 + 탄단지 3칸 */
+const nutBox=v=>`<div class="nbox"><div class="nk">${v.kcal.toLocaleString()}<small>kcal</small></div><div class="nm"><div><i style="background:var(--c)"></i><b>${v.c}<small>g</small></b><span>탄수</span></div><div><i style="background:var(--p)"></i><b>${v.p}<small>g</small></b><span>단백질</span></div><div><i style="background:var(--f)"></i><b>${v.f}<small>g</small></b><span>지방</span></div></div></div>`;
+const swRow=(id,label,on)=>`<label class="swr"><span>${label}</span><input id="${id}" type="checkbox" ${on?'checked':''}><i></i></label>`;
 function chooseProd(i){const x=fdbRes[i],u=x[2],sv=+x[7]||0,pk=+x[8]||0,def=sv||pk||100;prodVals.q=$('#fq').value;
- const opt=(v,l)=>v?`<button class="chip" onclick="$('#pamt').value=${v};prodCalc()">${l} ${v}${u}</button>`:'';
- openModal(`<h3>${esc(x[0])}</h3><div class="sub">${x[1]?esc(x[1])+' · ':''}100${u}당 ${x[3]}kcal · 탄${x[4]} 단${x[5]} 지${x[6]}</div>
- <label>먹은 양 (${u})</label><div class="chips" style="margin-top:6px">${opt(sv,'1회')}${pk&&pk!==sv?opt(pk,'1개(전체)'):''}${sv===100||pk===100?'':opt(100,'')}</div>
- <input id="pamt" type="number" inputmode="decimal" value="${def}" oninput="prodCalc()" style="text-align:center;font-size:18px">
- <div id="pcalc" class="card" style="margin:12px 0 0;text-align:center"></div>
- <label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input id="psave" type="checkbox" style="width:auto">내 음식 목록에도 저장 (이 양 기준)</label>
- <div class="grid2"><button class="btn ghost" onclick="openFood(foodMeal);$('#fq').value=prodVals.q;filterFood()">뒤로</button><button class="btn" onclick="addProd(${i})">추가</button></div>`);prodVals.x=x;prodCalc()}
+ const opt=(v,l)=>v?`<button class="chip" data-v="${v}" onclick="$('#pamt').value=${v};prodCalc()">${l} ${v}${u}</button>`:'';
+ openModal(`${fhead(esc(x[0]),`${x[1]?esc(x[1])+' · ':''}100${u}당 ${x[3]}kcal`,"openFood(foodMeal);$('#fq').value=prodVals.q;$('#fqx').style.display='flex';filterFood()")}
+ <div id="pcalc"></div>
+ <label>먹은 양</label><div class="chips amt">${opt(sv,'1회')}${pk&&pk!==sv?opt(pk,'전체'):''}${sv===100||pk===100?'':opt(100,'')}</div>
+ <div class="gin"><input id="pamt" type="number" inputmode="decimal" value="${def}" oninput="prodCalc()" onchange="prodCalc()" class="bigin"><span>${u}</span></div>
+ ${swRow('psave','내 음식 목록에도 저장 (이 양 기준)',false)}
+ <button class="btn fadd" id="padd" onclick="addProd(${i})">${foodMeal}에 추가</button>`);prodVals.x=x;prodCalc()}
 const prodVals={};
 function prodCalc(){const x=prodVals.x,a=num($('#pamt').value),k=a/100;prodVals.v={kcal:Math.round(x[3]*k),c:r1(x[4]*k),p:r1(x[5]*k),f:r1(x[6]*k),a};
- $('#pcalc').innerHTML=`<div class="big">${prodVals.v.kcal} kcal</div><div class="sub">탄 ${prodVals.v.c}g · 단 ${prodVals.v.p}g · 지 ${prodVals.v.f}g</div>`}
+ $('#pcalc').innerHTML=nutBox(prodVals.v);$('#padd').textContent=`${foodMeal}에 추가 · ${prodVals.v.kcal}kcal`;
+ document.querySelectorAll('.chips.amt .chip').forEach(c=>c.classList.toggle('on',+c.dataset.v===a))}
 function addProd(i){const x=fdbRes[i],v=prodVals.v;if(!v||!(v.a>0)){alert('먹은 양을 입력해 주세요');return}
  const f={name:`${x[0]} (${v.a}${x[2]})`,unit:`${v.a}${x[2]}`,kcal:v.kcal,c:v.c,p:v.p,f:v.f};
- if($('#psave').checked)S.foodDB.unshift({...f,name:x[0]});day(dietDate).meals[foodMeal].push({name:f.name,kcal:f.kcal,c:f.c,p:f.p,f:f.f,q:1});save();closeModal();render()}
-function chooseFood(i){const f=S.foodDB[i];openModal(`<h3>${esc(f.name)}</h3><div class="sub">${esc(f.unit)} 기준 ${f.kcal}kcal · 탄${f.c} 단${f.p} 지${f.f}</div>
- <label>섭취량 (${esc(f.unit)} 기준 배수)</label><div class="row"><button class="btn ghost sm" onclick="$('#fqty').value=Math.max(.5,num($('#fqty').value)-.5)">−</button><input id="fqty" type="number" step="0.5" value="1" inputmode="decimal" style="text-align:center"><button class="btn ghost sm" onclick="$('#fqty').value=num($('#fqty').value)+.5">+</button></div>
- <div class="grid2"><button class="btn ghost" onclick="openFood(foodMeal)">뒤로</button><button class="btn" onclick="addFood(${i})">추가</button></div>
- <button class="btn red" style="background:none;color:var(--red)" onclick="ask('음식 목록에서 삭제할까요?',{ok:'삭제',danger:true}).then(y=>{if(y){S.foodDB.splice(${i},1);save();openFood(foodMeal)}})">음식 목록에서 삭제</button>`)}
+ if($('#psave')&&$('#psave').checked)S.foodDB.unshift({...f,name:x[0]});day(dietDate).meals[foodMeal].push({name:f.name,kcal:f.kcal,c:f.c,p:f.p,f:f.f,q:1});save();closeModal();render()}
+function chooseFood(i){const f=S.foodDB[i];openModal(`${fhead(esc(f.name),`★ 내 음식 · ${esc(f.unit)} 기준`,'openFood(foodMeal)')}
+ <div id="fcalc"></div>
+ <label>먹은 양 <span class="sub" style="font-weight:400">· ${esc(f.unit)} 기준</span></label><div class="chips amt">${[.5,1,1.5,2].map(v=>`<button class="chip" data-v="${v}" onclick="$('#fqty').value=${v};foodCalc(${i})">${v}배</button>`).join('')}</div>
+ <div class="gin"><input id="fqty" type="number" step="0.5" value="1" inputmode="decimal" oninput="foodCalc(${i})" onchange="foodCalc(${i})" class="bigin"><span>배</span></div>
+ <button class="btn fadd" id="fadd" onclick="addFood(${i})">${foodMeal}에 추가</button>
+ <button class="srow dan" style="margin-top:14px" onclick="ask('음식 목록에서 삭제할까요?',{ok:'삭제',danger:true}).then(y=>{if(y){S.foodDB.splice(${i},1);save();openFood(foodMeal)}})"><span>🗑</span><div><b>내 음식 목록에서 삭제</b></div><em>${ico('r')}</em></button>`);foodCalc(i)}
+function foodCalc(i){const f=S.foodDB[i],q=num($('#fqty').value),v={kcal:Math.round(f.kcal*q),c:r1(f.c*q),p:r1(f.p*q),f:r1(f.f*q)};
+ $('#fcalc').innerHTML=nutBox(v);$('#fadd').textContent=`${foodMeal}에 추가 · ${v.kcal}kcal`;document.querySelectorAll('.chips.amt .chip').forEach(c=>c.classList.toggle('on',+c.dataset.v===q))}
 function addFood(i){const f=S.foodDB[i],q=num($('#fqty').value)||1;day(dietDate).meals[foodMeal].push({name:f.name,kcal:f.kcal,c:f.c,p:f.p,f:f.f,q});save();closeModal();render()}
-function customFood(){openModal(`<h3>직접 입력 · ${foodMeal}</h3>
- <label>음식 이름</label><input id="cn"><label>기준량</label><input id="cu" placeholder="예: 1인분, 100g" value="1인분">
- <div class="grid4"><div><label>칼로리</label><input id="ck" type="number" inputmode="decimal"></div><div><label>탄수(g)</label><input id="cc" type="number" inputmode="decimal"></div><div><label>단백(g)</label><input id="cp" type="number" inputmode="decimal"></div><div><label>지방(g)</label><input id="cf" type="number" inputmode="decimal"></div></div>
- <label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input id="cs" type="checkbox" checked style="width:auto">음식 목록에 저장해서 다음에도 쓰기</label>
- <div class="grid2"><button class="btn ghost" onclick="openFood(foodMeal)">뒤로</button><button class="btn" onclick="addCustom()">추가</button></div>`)}
+function customFood(){const nf=(id,l,c,u)=>`<div><label>${c?`<i style="display:inline-block;width:6px;height:6px;border-radius:3px;background:${c};margin-right:5px"></i>`:''}${l}</label><div class="gin"><input id="${id}" type="number" inputmode="decimal" placeholder="0"><span>${u}</span></div></div>`;
+ openModal(`${fhead('직접 입력',`${foodMeal} · ${dietDate===today()?'오늘':kdate(dietDate)}`,'openFood(foodMeal)')}
+ <label>음식 이름</label><input id="cn" placeholder="예: 엄마표 김치찌개">
+ <label>기준량</label><input id="cu" placeholder="예: 1인분, 100g" value="1인분">
+ <div class="cgrid">${nf('ck','칼로리','','kcal')}${nf('cc','탄수화물','var(--c)','g')}${nf('cp','단백질','var(--p)','g')}${nf('cf','지방','var(--f)','g')}</div>
+ ${swRow('cs','내 음식 목록에 저장해서 다음에도 쓰기',true)}
+ <button class="btn fadd" onclick="addCustom()">${foodMeal}에 추가</button>`)}
 function addCustom(){const n=$('#cn').value.trim();if(!n){alert('음식 이름을 입력해 주세요');return}
  const f={name:n,unit:$('#cu').value.trim()||'1인분',kcal:num($('#ck').value),c:num($('#cc').value),p:num($('#cp').value),f:num($('#cf').value)};
  if($('#cs').checked)S.foodDB.unshift(f);day(dietDate).meals[foodMeal].push({...f,q:1});save();closeModal();render()}
