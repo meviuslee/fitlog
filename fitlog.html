@@ -224,6 +224,17 @@ nav button.on::before{content:"";position:absolute;top:-9px;width:22px;height:2p
 .rmv .ic{width:15px;height:15px;stroke-width:2.6}
 .srow em .ic,.dplan>span .ic{width:18px;height:18px}
 .rgo .ic{width:14px;height:14px}
+/* 스크롤바: 앱 전체 얇은 금색, 위아래 화살표 없음, 쓰지 않을 땐 은은하게 */
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:#d6b47c59 transparent}}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent;margin:6px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ecd3a080,#a9844f80);border-radius:4px}
+::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:active{background:linear-gradient(180deg,#ecd3a0,#a9844f)}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-corner{background:transparent}
+/* 스크롤 목록: 글씨가 스크롤바에 가리지 않게 오른쪽 여백 + 위아래 끝을 부드럽게 흐리기 */
+.flist{padding-right:12px;scrollbar-gutter:stable;-webkit-mask:linear-gradient(180deg,transparent 0,#000 10px,#000 calc(100% - 14px),transparent 100%);mask:linear-gradient(180deg,transparent 0,#000 10px,#000 calc(100% - 14px),transparent 100%)}
+.sheet{scrollbar-gutter:auto}
 /* 숫자 칸: 기본 스핀 화살표 숨기고 금색 버튼 사용 */
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 input[type=number]{-moz-appearance:textfield;appearance:textfield}
