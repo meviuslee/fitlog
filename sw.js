@@ -1,7 +1,7 @@
 ﻿// 프로틴마왕 오프라인 지원
 // 같은 주소의 앱 파일만 저장합니다. 사진 인식(AI) 요청 등 다른 주소로 가는 요청은 건드리지 않습니다.
 // 화면 파일은 항상 인터넷에서 최신 버전을 먼저 받고, 인터넷이 없을 때만 저장본을 씁니다.
-const CACHE = 'fitlog-v8';
+const CACHE = 'fitlog-v9';
 // 시중 제품 DB(fooddb.txt, 약 21MB)는 앱 업데이트와 상관없이 따로 보관: 주소의 ?v= 가 바뀔 때만 새로 받음
 const DBCACHE = 'fitlog-fooddb';
 const FILES = ['./', './fitlog.html', './manifest.json', './icon-192.png', './icon-512.png'];

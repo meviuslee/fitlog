@@ -15,7 +15,7 @@
 :root{--bg:#09090b;--card:#141417;--card2:#1e1e23;--line:#2a2a30;--txt:#f4f1ea;--sub:#8f8a80;--acc:#d6b47c;--acc2:#b08d57;--gold:linear-gradient(135deg,#ecd3a0 0%,#d6b47c 45%,#a9844f 100%);--ink:#1b1408;--ok:#3ccf8e;--red:#e5534b;--c:#7fa8d8;--p:#e591ad;--f:#e6c06a}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{background:radial-gradient(120% 60% at 50% -10%,#1c1812 0%,var(--bg) 55%) fixed,var(--bg);color:var(--txt);font-family:"Pretendard Variable","Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:15px;letter-spacing:-.01em;max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:96px;-webkit-font-smoothing:antialiased}
-header{position:sticky;top:0;background:#09090bd9;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:18px 20px 12px;z-index:5;display:flex;justify-content:space-between;align-items:flex-end}
+header{position:sticky;top:0;background:#09090bd9;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:calc(18px + env(safe-area-inset-top)) 20px 12px;z-index:5;display:flex;justify-content:space-between;align-items:flex-end}
 h1{font-size:24px;font-weight:700;letter-spacing:-.03em}
 h1::after{content:"";display:block;width:22px;height:2px;margin-top:6px;border-radius:2px;background:var(--gold)}
 header .sub{font-size:12px;letter-spacing:.04em;padding-bottom:10px}
@@ -92,9 +92,34 @@ nav button.on::before{content:"";position:absolute;top:-9px;width:22px;height:2p
 .water{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
 .water span{width:26px;height:32px;border-radius:4px 4px 8px 8px;background:var(--card2);cursor:pointer}
 .water span.on{background:var(--c)}
+/* 시작 화면 */
+#intro{position:fixed;inset:0;z-index:100;background:radial-gradient(90% 55% at 50% 42%,#1d1810 0%,#09090b 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .7s cubic-bezier(.4,0,.2,1),visibility .7s}
+#intro.out{opacity:0;visibility:hidden}
+#intro.out .im{transform:scale(1.08);transition:transform .7s cubic-bezier(.4,0,.2,1)}
+#intro .im{position:relative;width:132px;height:132px}
+#intro .im img{position:absolute;inset:16px;width:100px;height:100px;border-radius:50%;object-fit:cover;opacity:0;transform:scale(.86);animation:iPop .9s .25s cubic-bezier(.2,.8,.2,1) forwards;box-shadow:0 10px 40px -8px #d6b47c55}
+#intro svg{position:absolute;inset:0;width:132px;height:132px;transform:rotate(-90deg)}
+#intro .ring{fill:none;stroke:url(#ig);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:409;stroke-dashoffset:409;animation:iRing 1.2s .1s cubic-bezier(.65,0,.35,1) forwards}
+#intro .glow{position:absolute;inset:-30px;border-radius:50%;background:radial-gradient(circle,#d6b47c2e 0%,transparent 62%);opacity:0;animation:iFade 1.4s .5s ease forwards}
+#intro .wm{margin-top:30px;font-size:22px;font-weight:600;letter-spacing:.5em;padding-left:.5em;color:transparent;background:linear-gradient(100deg,#a9844f 0%,#ecd3a0 30%,#fff5dc 50%,#ecd3a0 70%,#a9844f 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;opacity:0;animation:iWord 1s .55s cubic-bezier(.2,.8,.2,1) forwards,iShine 2.2s .9s ease-in-out forwards}
+#intro .tg{margin-top:12px;font-size:10px;letter-spacing:.42em;padding-left:.42em;color:#8f8a80;opacity:0;animation:iFade .8s .95s ease forwards}
+#intro .ln{margin-top:22px;width:0;height:1px;background:linear-gradient(90deg,transparent,#d6b47c,transparent);animation:iLine 1s .8s cubic-bezier(.65,0,.35,1) forwards}
+@keyframes iRing{to{stroke-dashoffset:0}}
+@keyframes iPop{to{opacity:1;transform:none}}
+@keyframes iFade{to{opacity:1}}
+@keyframes iWord{from{opacity:0;letter-spacing:.9em;filter:blur(6px)}to{opacity:1;letter-spacing:.5em;filter:blur(0)}}
+@keyframes iShine{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes iLine{to{width:120px}}
+/* 시작 화면이 걷힐 때 내용이 살짝 떠오르며 나타남 */
+body.enter main>*{opacity:0;transform:translateY(14px);animation:rise .7s cubic-bezier(.2,.8,.2,1) forwards}
+body.enter main>*:nth-child(2){animation-delay:.06s}body.enter main>*:nth-child(3){animation-delay:.12s}body.enter main>*:nth-child(4){animation-delay:.18s}
+body.enter main>*:nth-child(5){animation-delay:.24s}body.enter main>*:nth-child(6){animation-delay:.3s}body.enter main>*:nth-child(n+7){animation-delay:.36s}
+@keyframes rise{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#intro *{animation-duration:.01s!important;animation-delay:0s!important}body.enter main>*{animation:none;opacity:1;transform:none}}
 </style>
 </head>
 <body>
+<div id="intro"><div class="im"><div class="glow"></div><svg viewBox="0 0 132 132"><defs><linearGradient id="ig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecd3a0"/><stop offset=".5" stop-color="#d6b47c"/><stop offset="1" stop-color="#8a6a3c"/></linearGradient></defs><circle class="ring" cx="66" cy="66" r="65"/></svg><img src="icon-192.png?v=3" alt=""></div><div class="wm">프로틴마왕</div><div class="ln"></div><div class="tg">WORKOUT · DIET</div></div>
 <header><h1 id="title">오늘</h1><div class="sub" id="hdate"></div></header>
 <main id="main"></main>
 <div id="restbar"><div><div style="font-size:12px;opacity:.8">휴식 시간</div><div class="timer" id="restt">0:00</div></div><div class="row"><button onclick="restAdd(-15)">−15</button><button onclick="restAdd(15)">+15</button><button onclick="restStop()">건너뛰기</button></div></div>
@@ -766,7 +791,7 @@ function act(d){return S.activity[d]}
 function latestAct(){const k=Object.keys(S.activity).filter(d=>S.activity[d].steps||S.activity[d].exMin||S.activity[d].hrAvg).sort();return k[k.length-1]}
 function actCard(d,showBtns){
  const a=act(d)||{},g=S.goals.steps,s=a.steps||0;
- return `<div class="row between"><div><div class="sub">👟 걸음 수</div><div class="big">${s.toLocaleString()}<span class="sub"> / ${g.toLocaleString()}보</span></div></div><div class="sub" style="text-align:right">${a.dist?r1(a.dist/1000)+'km':''}${a.src?`<div style="font-size:11px">${esc(a.src)}</div>`:''}</div></div>
+ return `<div class="row between"><div><div class="sub">👟 걸음 수</div><div class="big">${s.toLocaleString()}<span class="sub"> / ${g.toLocaleString()}보</span></div></div><div class="sub" style="text-align:right">${a.dist?r1(a.dist/1000)+'km':''}${a.src?`<div style="font-size:11px">${esc(a.src)}</div>`:''}${d===today()&&a.src==='삼성 헬스 (자동)'&&S.hcLatest?`<div style="font-size:11px;color:var(--acc)">● ${new Date(S.hcLatest).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'})} 기록까지</div>`:''}</div></div>
  ${bar(s,g,'var(--ok)')}
  <div class="grid4" style="grid-template-columns:repeat(3,1fr);margin-top:12px;text-align:center">
  <div class="card" style="background:var(--card2);padding:10px;margin:0"><div class="sub">🔥 활동 소모</div><b>${Math.round((a.kcal||0)+(a.exKcal||0))}</b><span class="sub"> kcal</span></div>
@@ -782,12 +807,19 @@ function editAct(d){const a=act(d)||{};openModal(`<h3>활동량 직접 입력</h
 function saveAct(d){const a=S.activity[d]||(S.activity[d]={});Object.assign(a,{steps:num($('#as').value),kcal:num($('#ak').value),exMin:num($('#am').value),hrAvg:num($('#ah').value),src:'직접 입력'});a.exKcal=0;save();closeModal();render()}
 /* ---------- 안드로이드 앱: Health Connect 자동 연동 ---------- */
 const NATIVE=window.ProteinApp||null;
-let hcLast=0,hcManual=false;
-function hcSync(manual){if(!NATIVE)return;if(!manual&&Date.now()-hcLast<5*60000)return;hcLast=Date.now();hcManual=!!manual;try{NATIVE.syncHealth(30)}catch(e){}}
+/* 앱을 켜면 30일치를 한 번 읽고, 켜져 있는 동안 1분마다·앱으로 돌아올 때마다 최근 2일치를 다시 읽어요 */
+let hcLast=0,hcManual=false,hcFull=false,hcPending=false;
+function hcSync(force,quiet){if(!NATIVE)return;if(!force&&Date.now()-hcLast<20000)return;hcLast=Date.now();hcManual=!!force&&!quiet;try{NATIVE.syncHealth(hcFull&&!hcManual?2:30)}catch(e){}}
 function hcConnect(){if(!NATIVE)return;S.hcOn=1;save();hcManual=true;NATIVE.requestHealth(30)}
 window.onAppResume=()=>{if(S.hcOn)hcSync()};
+setInterval(()=>{if(NATIVE&&S.hcOn&&document.visibilityState==='visible')hcSync()},60000);
+/* 입력 중일 때는 화면을 다시 그리지 않고, 입력이 끝나면 반영 */
+document.addEventListener('focusout',()=>{if(hcPending)setTimeout(()=>{if(hcPending&&!typing()){hcPending=false;render()}},300)});
+const typing=()=>{const e=document.activeElement;return e&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName)&&$('#main').contains(e)};
 window.onHealthData=o=>{
  if(!o||o.error){if(hcManual)alert(o&&o.error==='unavailable'?'Health Connect를 사용할 수 없어요.\n휴대폰에 Health Connect가 설치·업데이트되어 있는지 확인해 주세요.':'삼성 헬스 데이터를 읽지 못했어요.\n'+(o&&o.error||''));hcManual=false;return}
+ hcFull=true;const before=JSON.stringify(S.activity[today()]||{})+S.hcLatest;
+ if(o.latest)S.hcLatest=o.latest;if(o.origins)S.hcOrigins=o.origins;
  const days=o.days||{};let n=0;
  for(const d in days){const v=days[d],a=S.activity[d]||(S.activity[d]={});if(a.src==='직접 입력'&&!v.steps)continue;
   a.src='삼성 헬스 (자동)';n++;
@@ -795,14 +827,15 @@ window.onHealthData=o=>{
   if(v.hrAvg!=null){a.hrAvg=v.hrAvg;a.hrMin=v.hrMin;a.hrMax=v.hrMax}
   if(v.ex){a.ex=v.ex;a.exMin=Math.round(v.ex.reduce((x,e)=>x+e.min,0));a.exKcal=Math.round(v.ex.reduce((x,e)=>x+e.kcal,0))}}
  let wn=0;const w=o.weights||{};for(const d in w)if(!S.weights[d]){S.weights[d]=w[d];wn++}
- S.lastSync=new Date().toISOString();S.hcMissing=o.missing||[];save();render();
+ S.lastSync=new Date().toISOString();S.hcMissing=o.missing||[];save();
+ if(hcManual||JSON.stringify(S.activity[today()]||{})+S.hcLatest!==before){if(typing())hcPending=true;else render()}
  if(hcManual){closeModal();alert(o.granted?`동기화 완료!\n${n}일치 활동 데이터${wn?`, 체중 ${wn}건`:''}`:'권한이 허용되지 않았어요.\n휴대폰 설정 → Health Connect → 앱 권한 → 프로틴마왕에서 허용해 주세요.')}
  hcManual=false};
 function openHcSync(){const st=NATIVE.healthStatus(),last=S.lastSync?new Date(S.lastSync).toLocaleString('ko-KR'):'없음';
  openModal(`<div class="row between"><h3>⌚ 삼성 헬스 자동 연동</h3><button class="x" onclick="closeModal()">✕</button></div>
- <div class="sub" style="line-height:1.7">갤럭시워치 → 삼성 헬스 → <b style="color:var(--txt)">Health Connect</b>를 거쳐 걸음 수, 활동 칼로리, 거리, 심박, 운동, 체중을 최근 30일치 자동으로 가져와요. 앱을 열 때마다 새로 읽어요.<br><br>
+ <div class="sub" style="line-height:1.7">갤럭시워치 → 삼성 헬스 → <b style="color:var(--txt)">Health Connect</b>를 거쳐 걸음 수, 활동 칼로리, 거리, 심박, 운동, 체중을 최근 30일치 자동으로 가져와요. 앱이 켜져 있는 동안 1분마다 새로 읽어요. (삼성 헬스가 Health Connect로 보내는 데 몇 분 걸릴 수 있어요)<br><br>
  <b style="color:var(--txt)">처음 한 번:</b> 삼성 헬스 → 설정 → <b style="color:var(--txt)">Health Connect</b> → 데이터 공유를 켜 주세요.</div>
- <div class="card" style="background:var(--card2);margin:12px 0"><div class="sub">상태: ${st==='available'?(S.hcOn?'✅ 연결됨':'연결 전'):st==='update_required'?'⚠️ Health Connect 업데이트 필요':'⚠️ Health Connect 없음'}<br>마지막 동기화: ${last}${S.hcMissing&&S.hcMissing.length?`<br>허용 안 된 항목: ${S.hcMissing.join(', ')}`:''}</div></div>
+ <div class="card" style="background:var(--card2);margin:12px 0"><div class="sub">상태: ${st==='available'?(S.hcOn?'✅ 연결됨':'연결 전'):st==='update_required'?'⚠️ Health Connect 업데이트 필요':'⚠️ Health Connect 없음'}<br>마지막 동기화: ${last}${S.hcLatest?`<br>가장 최근 워치 기록: ${new Date(S.hcLatest).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'})}`:''}${S.hcOrigins&&Object.keys(S.hcOrigins).length?`<br>오늘 걸음을 기록한 앱: ${Object.entries(S.hcOrigins).map(([k,v])=>`${{'com.sec.android.app.shealth':'삼성 헬스','com.google.android.apps.fitness':'Google 피트니스'}[k]||k} ${v.toLocaleString()}`).join(' · ')}<br><span style="font-size:11px">숫자는 삼성 헬스 기록만 써요 (다른 앱과 중복 방지)</span>`:''}${S.hcMissing&&S.hcMissing.length?`<br>허용 안 된 항목: ${S.hcMissing.join(', ')}`:''}</div></div>
  ${S.hcOn?`<button class="btn" onclick="hcSync(true)">🔄 지금 동기화</button><button class="btn ghost" style="margin-top:8px" onclick="hcConnect()">권한 다시 설정</button>`:`<button class="btn" onclick="hcConnect()">⌚ Health Connect 연결하기</button>`}
  <button class="btn ghost" style="margin-top:8px" onclick="openSync(true)">📂 CSV 파일로 가져오기 (예전 방식)</button>`)}
 function openSync(csv){if(NATIVE&&!csv)return openHcSync();openModal(`<div class="row between"><h3>⌚ 갤럭시워치 · 삼성 헬스</h3><button class="x" onclick="closeModal()">✕</button></div>
@@ -897,7 +930,11 @@ function importData(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{c
 function resetAll(){if(confirm('모든 기록을 삭제할까요? 되돌릴 수 없어요.')&&confirm('정말 삭제할까요?')){try{localStorage.removeItem(KEY)}catch(e){}S=load();render()}}
 
 render();
-if(NATIVE&&S.hcOn)hcSync();
+/* 시작 화면: 로고가 그려진 뒤(약 1.6초) 걷히고, 내용이 차례로 떠오름. 화면을 누르면 바로 넘어감 */
+(()=>{const el=$('#intro');if(!el)return;let done=false;const go=()=>{if(done)return;done=true;document.body.classList.add('enter');el.classList.add('out');
+ setTimeout(()=>el.remove(),800);setTimeout(()=>document.body.classList.remove('enter'),1300)};
+ setTimeout(go,1650);el.addEventListener('click',go)})();
+if(NATIVE&&S.hcOn)hcSync(true,true);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
