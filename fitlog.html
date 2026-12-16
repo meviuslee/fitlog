@@ -113,6 +113,24 @@ nav button.on::before{content:"";position:absolute;top:-9px;width:22px;height:2p
 .water{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
 .water span{width:26px;height:32px;border-radius:4px 4px 8px 8px;background:var(--card2);cursor:pointer}
 .water span.on{background:var(--c)}
+/* 앱 안 팝업 (확인·안내·입력) */
+#dlg{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:28px;background:#000a;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:dFade .2s ease}
+#dlg.out{opacity:0;transition:opacity .16s}
+#dlg .box{width:100%;max-width:340px;background:linear-gradient(180deg,#1d1a15 0%,#131215 110px);border:1px solid #d6b47c33;border-radius:26px;padding:26px 20px 18px;text-align:center;box-shadow:inset 0 1px 0 #ffffff12,0 30px 80px -10px #000;animation:dPop .32s cubic-bezier(.2,.9,.25,1.15)}
+#dlg.out .box{transform:scale(.96);transition:transform .16s}
+#dlg .ic{width:54px;height:54px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:var(--acc);background:radial-gradient(circle at 50% 35%,#d6b47c26,#d6b47c08);box-shadow:inset 0 0 0 1.5px #d6b47c80,0 0 30px -6px #d6b47c66}
+#dlg .ic.ok{color:var(--ok);background:radial-gradient(circle at 50% 35%,#3ccf8e26,#3ccf8e08);box-shadow:inset 0 0 0 1.5px #3ccf8e80,0 0 30px -6px #3ccf8e55}
+#dlg .ic.warn{color:#ff8a7a;background:radial-gradient(circle at 50% 35%,#e5534b26,#e5534b08);box-shadow:inset 0 0 0 1.5px #e5534b80,0 0 30px -6px #e5534b55}
+#dlg h4{font-size:17px;font-weight:700;letter-spacing:-.02em;margin-bottom:8px;line-height:1.4}
+#dlg .msg{font-size:14px;color:#b9b3a8;line-height:1.6;white-space:pre-line}
+#dlg input{margin-top:14px;text-align:center;font-size:17px}
+#dlg .bt{display:flex;gap:8px;margin-top:20px}
+#dlg .bt button{flex:1;border:0;border-radius:14px;padding:13px 8px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;background:#ffffff0a;color:var(--txt);box-shadow:inset 0 0 0 1px #ffffff17}
+#dlg .bt button.pri{background:var(--gold);color:var(--ink);box-shadow:inset 0 1px 0 #ffffff59,0 6px 18px -8px #d6b47c80}
+#dlg .bt button.dan{background:linear-gradient(135deg,#f06b62,#c9413a);color:#fff;box-shadow:inset 0 1px 0 #ffffff33}
+#dlg .bt.col{flex-direction:column}
+@keyframes dFade{from{opacity:0}}
+@keyframes dPop{from{opacity:0;transform:scale(.9) translateY(10px)}}
 /* 시작 화면 */
 #intro{position:fixed;inset:0;z-index:100;background:radial-gradient(90% 55% at 50% 42%,#1d1810 0%,#09090b 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .35s cubic-bezier(.4,0,.2,1),visibility .35s}
 #intro.out{opacity:0;visibility:hidden}
@@ -329,6 +347,21 @@ function wkNotify(){const n=window.ProteinApp;if(!n||typeof n.workoutStatus!=='f
    o={state:re>Date.now()?'rest':'workout',name:a.name,start:a.start,restEnd:re,next:nextSet()||'',done:all.filter(s=>s.done).length,total:all.length}}
   const j=JSON.stringify(o);if(j===wkLast)return;wkLast=j;n.workoutStatus(j)}catch(e){}}
 const $=s=>document.querySelector(s);
+/* 앱 디자인 팝업. dlg({title,msg,icon,input,buttons:[{label,value,cls}]}) → 누른 버튼의 value (입력창이면 입력값, 취소는 null) */
+function dlg(o){return new Promise(res=>{const old=$('#dlg');if(old)old.remove();
+ const el=document.createElement('div');el.id='dlg';const bs=o.buttons||[{label:'확인',value:true,cls:'pri'}];
+ const ic=o.icon==='ok'?'<div class="ic ok">✓</div>':o.icon==='warn'?'<div class="ic warn">!</div>':o.icon==='q'?'<div class="ic">?</div>':o.icon===''?'':'<div class="ic">i</div>';
+ el.innerHTML=`<div class="box">${ic}${o.title?`<h4>${esc(o.title)}</h4>`:''}${o.msg?`<div class="msg">${esc(o.msg)}</div>`:''}${o.input!=null?`<input id="dlgin" value="${esc(o.input)}" ${o.type?`type="${o.type}" inputmode="decimal"`:''}>`:''}<div class="bt ${bs.length>2?'col':''}">${bs.map((b,i)=>`<button class="${b.cls||''}" data-i="${i}">${esc(b.label)}</button>`).join('')}</div></div>`;
+ const close=v=>{el.classList.add('out');setTimeout(()=>el.remove(),160);res(v)};
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(b){const v=bs[+b.dataset.i].value;close(o.input!=null&&v===true?$('#dlgin').value:v)}else if(e.target===el&&o.dismiss!==false)close(bs.length>1?null:true)});
+ document.body.appendChild(el);const inp=$('#dlgin');if(inp){inp.focus();inp.select();inp.addEventListener('keydown',e=>{if(e.key==='Enter')close(inp.value)})}})}
+/* 확인/취소: ask('질문', {ok:'삭제', danger:true}) → true/false */
+function ask(msg,o={}){const [t,...r]=msg.split('\n');return dlg({title:t,msg:r.join('\n'),icon:o.danger?'warn':'q',buttons:[{label:o.no||'취소',value:false},{label:o.ok||'확인',value:true,cls:o.danger?'dan':'pri'}]}).then(v=>v===true)}
+function askInput(title,val,o={}){return dlg({title,msg:o.msg,icon:'',input:String(val??''),type:o.type,buttons:[{label:'취소',value:null},{label:'확인',value:true,cls:'pri'}]})}
+/* 안내창: 기존 alert()를 모두 이 팝업으로 (첫 줄은 제목, 나머지는 본문) */
+window.alert=msg=>{const [t,...r]=String(msg).split('\n');const m=r.join('\n').trim();
+ const icon=/완료|저장했|가져왔|추가했/.test(t)?'ok':/못|없어요|올바른|않았|안 돼|입력해|실패|오류|확인해/.test(t)?'warn':'i';
+ return dlg({title:t,msg:m,icon})};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const fmt=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -399,8 +432,8 @@ V.workout=()=>{
  <button class="btn" onclick="startSession('${r.id}')">운동 시작</button></div>`).join('')}
  <div class="grid2"><button class="btn ghost" onclick="editRoutine()">+ 새 루틴</button><button class="btn ghost" onclick="startSession()">빈 운동 시작</button></div>
  <button class="btn ghost" style="margin-top:8px" onclick="pickExercise(showForm)">📖 운동 자세 사전</button>`};
-function startSession(id){
- if(S.active&&!confirm('진행 중인 운동이 있어요. 새로 시작할까요?'))return;
+async function startSession(id){
+ if(S.active&&!await ask('진행 중인 운동이 있어요\n새로 시작하면 지금 기록은 사라져요.',{ok:'새로 시작',danger:true}))return;
  const r=S.routines.find(x=>x.id===id);
  S.active={name:r?r.name:'자유 운동',rid:id||null,start:Date.now(),ex:r?r.ex.map(e=>({name:e.name,sets:Array.from({length:e.sets},()=>({w:e.w,r:e.r,done:false}))})):[]};
  save();go('workout')}
@@ -420,15 +453,18 @@ function setVal(ei,si,k,v){S.active.ex[ei].sets[si][k]=num(v);save()}
 function toggleSet(ei,si){const s=S.active.ex[ei].sets[si];s.done=!s.done;save();render();if(s.done)restStart()}
 function addSet(ei){const ss=S.active.ex[ei].sets,l=ss[ss.length-1]||{w:0,r:10};ss.push({w:l.w,r:l.r,done:false});save();render()}
 function rmSet(ei){S.active.ex[ei].sets.pop();save();render()}
-function delEx(ei){if(confirm('이 종목을 삭제할까요?')){S.active.ex.splice(ei,1);save();render()}}
-function cancelSession(){if(confirm('운동 기록을 저장하지 않고 종료할까요?')){S.active=null;restStop();save();render()}}
-function finishSession(){
+async function delEx(ei){if(await ask(`${S.active.ex[ei].name}\n이 종목을 삭제할까요?`,{ok:'삭제',danger:true})){S.active.ex.splice(ei,1);save();render()}}
+async function cancelSession(){if(await ask('운동을 취소할까요?\n기록을 저장하지 않고 종료해요.',{ok:'종료',no:'계속하기',danger:true})){S.active=null;restStop();save();render()}}
+let finishing=false;
+async function finishSession(){if(finishing)return;
  const a=S.active,ex=a.ex.map(e=>({name:e.name,sets:e.sets.filter(s=>s.done).map(s=>({w:s.w,r:s.r}))})).filter(e=>e.sets.length);
- if(!ex.length){alert('완료(✓) 체크한 세트가 없어요.');return}
+ if(!ex.length){alert('완료(✓) 체크한 세트가 없어요\n세트를 마칠 때마다 ✓를 눌러 주세요.');return}
  const log={id:uid(),date:today(),name:a.name,min:Math.max(1,Math.round((Date.now()-a.start)/60000)),ex};
- S.logs.push(log);
  const r=S.routines.find(x=>x.id===a.rid);
- if(r&&confirm('이번에 수행한 무게/횟수를 루틴 기본값으로 저장할까요?')){
+ finishing=true;const upd=r&&await ask('루틴 기본값 업데이트\n이번에 한 무게·횟수를 다음 운동의 기본값으로 저장할까요?',{ok:'저장',no:'그대로 두기'});finishing=false;
+ if(S.active!==a)return;
+ S.logs.push(log);
+ if(upd){
   r.ex=a.ex.map(e=>{const d=e.sets.filter(s=>s.done),l=d[d.length-1]||e.sets[0]||{w:0,r:10};return {name:e.name,sets:e.sets.length||1,w:l.w,r:l.r}})}
  S.active=null;restStop();save();
  openModal(`<div style="text-align:center"><div style="font-size:48px">🎉</div><h3>운동 완료!</h3><div class="sub">${esc(log.name)}</div>
@@ -503,7 +539,7 @@ function renderEditor(){openModal(`<div class="row between"><h3>${editR.isNew?'�
  ${editR.isNew?'':`<button class="btn red" onclick="delRoutine()">루틴 삭제</button>`}`)}
 function saveRoutine(){if(!editR.name.trim()){alert('루틴 이름을 입력해 주세요');return}const isNew=editR.isNew;delete editR.isNew;
  if(isNew)S.routines.push(editR);else S.routines[S.routines.findIndex(x=>x.id===editR.id)]=editR;save();closeModal();render()}
-function delRoutine(){if(confirm('루틴을 삭제할까요?')){S.routines=S.routines.filter(x=>x.id!==editR.id);save();closeModal();render()}}
+async function delRoutine(){if(await ask(`${editR.name||'루틴'}\n이 루틴을 삭제할까요?`,{ok:'삭제',danger:true})){S.routines=S.routines.filter(x=>x.id!==editR.id);save();closeModal();render()}}
 
 /* ---------- 식단 ---------- */
 V.diet=()=>{
@@ -559,7 +595,7 @@ function addProd(i){const x=fdbRes[i],v=prodVals.v;if(!v||!(v.a>0)){alert('먹�
 function chooseFood(i){const f=S.foodDB[i];openModal(`<h3>${esc(f.name)}</h3><div class="sub">${esc(f.unit)} 기준 ${f.kcal}kcal · 탄${f.c} 단${f.p} 지${f.f}</div>
  <label>섭취량 (${esc(f.unit)} 기준 배수)</label><div class="row"><button class="btn ghost sm" onclick="$('#fqty').value=Math.max(.5,num($('#fqty').value)-.5)">−</button><input id="fqty" type="number" step="0.5" value="1" inputmode="decimal" style="text-align:center"><button class="btn ghost sm" onclick="$('#fqty').value=num($('#fqty').value)+.5">+</button></div>
  <div class="grid2"><button class="btn ghost" onclick="openFood(foodMeal)">뒤로</button><button class="btn" onclick="addFood(${i})">추가</button></div>
- <button class="btn red" style="background:none;color:var(--red)" onclick="if(confirm('음식 목록에서 삭제할까요?')){S.foodDB.splice(${i},1);save();openFood(foodMeal)}">음식 목록에서 삭제</button>`)}
+ <button class="btn red" style="background:none;color:var(--red)" onclick="ask('음식 목록에서 삭제할까요?',{ok:'삭제',danger:true}).then(y=>{if(y){S.foodDB.splice(${i},1);save();openFood(foodMeal)}})">음식 목록에서 삭제</button>`)}
 function addFood(i){const f=S.foodDB[i],q=num($('#fqty').value)||1;day(dietDate).meals[foodMeal].push({name:f.name,kcal:f.kcal,c:f.c,p:f.p,f:f.f,q});save();closeModal();render()}
 function customFood(){openModal(`<h3>직접 입력 · ${foodMeal}</h3>
  <label>음식 이름</label><input id="cn"><label>기준량</label><input id="cu" placeholder="예: 1인분, 100g" value="1인분">
@@ -589,7 +625,7 @@ V.stats=()=>{
  <h2>걸음 수 (최근 14일)</h2><div class="card">${stepChart(selDay)}</div>
  <h2>체중 변화</h2><div class="card">${weightChart()}</div>
  <h2>종목별 최고 기록 (1RM 추정)</h2><div class="card">${prList()}</div>`};
-function delLog(id){if(confirm('이 운동 기록을 삭제할까요?')){S.logs=S.logs.filter(l=>l.id!==id);save();render()}}
+async function delLog(id){if(await ask('이 운동 기록을 삭제할까요?\n삭제하면 되돌릴 수 없어요.',{ok:'삭제',danger:true})){S.logs=S.logs.filter(l=>l.id!==id);save();render()}}
 function weightChart(){const e=Object.entries(S.weights).sort().slice(-30);if(e.length<2)return '<div class="empty">체중을 2일 이상 기록하면 그래프가 보여요</div>';
  const vs=e.map(x=>x[1]),mn=Math.min(...vs)-0.5,mx=Math.max(...vs)+0.5,W=300,H=110,px=i=>10+i*(W-20)/(e.length-1),py=v=>10+(mx-v)/(mx-mn)*(H-30);
  const pts=e.map((x,i)=>`${px(i)},${py(x[1])}`).join(' '),d=vs[vs.length-1]-vs[0];
@@ -828,11 +864,13 @@ function openPlans(){const w=Object.entries(S.weights).sort().pop(),r=w?Math.min
   ${Object.entries(pl.meals).map(([m,it])=>`<div class="mealitem" style="font-size:13px"><b style="min-width:34px">${m}</b><span class="sub" style="text-align:right">${it.map(([n,q])=>`${n} ×${sq(q,r,n)}`).join(' · ')}</span></div>`).join('')}
   <div class="grid2" style="margin-top:10px"><button class="btn ghost sm" style="background:var(--card)" onclick="planGoals(${i},${r})">목표로 설정</button><button class="btn sm" onclick="applyPlan(${i},${r})">${dietDate===today()?'오늘':kdate(dietDate)} 식단에 넣기</button></div></div>`}).join('')}
  <div class="sub" style="font-size:11px;line-height:1.5">※ 국내 내추럴 보디빌딩·피지크 선수들이 흔히 쓰는 식단 원칙과 식재료를 참고해 만든 예시이며, 특정 선수의 실제 식단은 아니에요. 질환이 있으면 전문가와 상담하세요.</div>`)}
-function applyPlan(i,r){const pl=PLANS[planCat].list[i],d=day(dietDate);
- const has=Object.values(d.meals).some(a=>a.length);if(has&&confirm('이미 기록된 식단이 있어요.\n확인 = 기존 식단을 지우고 바꾸기\n취소 = 기존 식단에 더하기'))MEALS.forEach(m=>d.meals[m]=[]);
+async function applyPlan(i,r){const pl=PLANS[planCat].list[i],d=day(dietDate);
+ const has=Object.values(d.meals).some(a=>a.length);
+ if(has){const v=await dlg({title:'이미 기록된 식단이 있어요',msg:'추천 식단을 어떻게 넣을까요?',icon:'q',buttons:[{label:'기존 식단에 더하기',value:'add',cls:'pri'},{label:'기존 식단 지우고 바꾸기',value:'replace'},{label:'취소',value:null}]});
+  if(!v)return;if(v==='replace')MEALS.forEach(m=>d.meals[m]=[])}
  for(const m in pl.meals)pl.meals[m].forEach(([n,q])=>{const f=foodByName(n);if(f)d.meals[m].push({name:f.name,kcal:f.kcal,c:f.c,p:f.p,f:f.f,q:sq(q,r,n)})});
  save();closeModal();render()}
-function planGoals(i,r){const t=planTotal(PLANS[planCat].list[i],r);if(!confirm(`하루 목표를 ${Math.round(t.kcal)}kcal · 탄${Math.round(t.c)} 단${Math.round(t.p)} 지${Math.round(t.f)}g 으로 바꿀까요?`))return;
+async function planGoals(i,r){const t=planTotal(PLANS[planCat].list[i],r);if(!await ask(`하루 목표를 바꿀까요?\n${Math.round(t.kcal)}kcal · 탄 ${Math.round(t.c)}g · 단 ${Math.round(t.p)}g · 지 ${Math.round(t.f)}g`,{ok:'바꾸기'}))return;
  Object.assign(S.goals,{kcal:Math.round(t.kcal/10)*10,c:Math.round(t.c),p:Math.round(t.p),f:Math.round(t.f)});save();closeModal();render()}
 
 /* ---------- 활동량 (갤럭시워치 · 삼성 헬스) ---------- */
@@ -959,12 +997,12 @@ V.settings=()=>{const g=S.goals;return `
  <div class="sub">${S.lastSync?`마지막 가져오기: ${new Date(S.lastSync).toLocaleString('ko-KR')}`:'아직 가져온 데이터가 없어요'} · 활동 기록 ${Object.keys(S.activity).length}일</div>
  <label>하루 걸음 목표</label><input type="number" value="${S.goals.steps}" onchange="setGoal('steps',this.value)">
  <button class="btn" style="margin-top:12px" onclick="openSync()">삼성 헬스 데이터 가져오기</button>
- <button class="btn ghost" style="margin-top:8px" onclick="if(confirm('활동량 데이터를 모두 지울까요?')){S.activity={};save();render()}">활동량 데이터 지우기</button></div>
+ <button class="btn ghost" style="margin-top:8px" onclick="ask('활동량 데이터를 모두 지울까요?\\n걸음 수·칼로리·심박 기록이 지워져요.',{ok:'지우기',danger:true}).then(y=>{if(y){S.activity={};save();render()}})">활동량 데이터 지우기</button></div>
  <h2>🤖 사진 인식 (음식 · 영양성분표)</h2><div class="card">${(()=>{const a=aiCfg();return `
  <div class="sub" style="line-height:1.6">${a.key?'✅ API 키가 등록돼 있어요 (이 기기에만 저장, 백업 파일에는 포함 안 돼요)':'사진으로 식단을 기록하려면 Claude API 키가 필요해요. platform.claude.com → API Keys에서 만들 수 있어요 (claude.ai 구독과 별개 요금).'}</div>
  <label>API 키</label><div class="row"><input id="aik" type="password" autocomplete="off" placeholder="${a.key?'••••••••'+a.key.slice(-4):'sk-ant-...'}"><button class="btn sm" onclick="const v=$('#aik').value.trim();if(!v)return;const c=aiCfg();c.key=v;aiSave(c);render()">저장</button></div>
  <label>분석 모델</label><select onchange="const c=aiCfg();c.model=this.value;aiSave(c)">${AI_MODELS.map(([v,l])=>`<option value="${v}" ${a.model===v?'selected':''}>${l}</option>`).join('')}</select>
- ${a.key?`<button class="btn ghost" style="margin-top:10px" onclick="if(confirm('API 키를 이 기기에서 지울까요?')){const c=aiCfg();c.key='';aiSave(c);render()}">API 키 지우기</button>`:''}`})()}</div>
+ ${a.key?`<button class="btn ghost" style="margin-top:10px" onclick="ask('API 키를 이 기기에서 지울까요?',{ok:'지우기',danger:true}).then(y=>{if(y){const c=aiCfg();c.key='';aiSave(c);render()}})">API 키 지우기</button>`:''}`})()}</div>
  <h2>운동</h2><div class="card"><label>세트 간 기본 휴식 시간 (초)</label><input type="number" value="${S.rest}" onchange="S.rest=Math.max(10,num(this.value));save()"></div>
  <h2>데이터</h2><div class="card"><div class="sub" style="margin-bottom:10px">모든 데이터는 이 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라지니 가끔 백업해 두세요.</div>
  <button class="btn ghost" onclick="exportData()">📤 백업 파일 내보내기</button>
@@ -972,12 +1010,13 @@ V.settings=()=>{const g=S.goals;return `
  <button class="btn red" style="margin-top:8px" onclick="resetAll()">전체 초기화</button></div>
  <div class="sub" style="text-align:center;margin:20px 0">😈 프로틴마왕 · 개인용</div>`};
 function setGoal(k,v){S.goals[k]=num(v);save();render()}
-function autoGoal(){const w=num(prompt('현재 체중(kg)을 입력하세요',Object.values(S.weights).pop()||70));if(!w)return;
- const mode=prompt('목표를 선택하세요: 1=감량, 2=유지, 3=증량','2'),kc=Math.round(w*({1:28,2:33,3:38}[mode]||33)/50)*50,p=Math.round(w*2),f=Math.round(kc*.25/9),c=Math.round((kc-p*4-f*9)/4);
+async function autoGoal(){const v=await askInput('현재 체중 (kg)',Object.values(S.weights).pop()||70,{type:'number',msg:'체중에 맞춰 칼로리·탄단지 목표를 계산해요'});const w=num(v);if(v==null||!w)return;
+ const mode=await dlg({title:'목표를 선택하세요',icon:'',buttons:[{label:'🔥 감량',value:1},{label:'⚖️ 유지',value:2,cls:'pri'},{label:'💪 증량',value:3},{label:'취소',value:null}]});if(!mode)return;
+ const kc=Math.round(w*({1:28,2:33,3:38}[mode]||33)/50)*50,p=Math.round(w*2),f=Math.round(kc*.25/9),c=Math.round((kc-p*4-f*9)/4);
  Object.assign(S.goals,{kcal:kc,p,f,c});save();render()}
 function exportData(){if(NATIVE){NATIVE.saveFile(`fitlog-backup-${today()}.json`,JSON.stringify(S,null,1));return}const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`fitlog-backup-${today()}.json`;a.click()}
-function importData(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.routines||!d.logs)throw 0;if(confirm('현재 데이터를 백업 파일로 덮어쓸까요?')){S=Object.assign(JSON.parse(JSON.stringify(DEF)),d);migrate();save();render();alert('불러오기 완료')}}catch(e){alert('올바른 백업 파일이 아니에요')}};r.readAsText(f)}
-function resetAll(){if(confirm('모든 기록을 삭제할까요? 되돌릴 수 없어요.')&&confirm('정말 삭제할까요?')){try{localStorage.removeItem(KEY)}catch(e){}S=load();render()}}
+function importData(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.routines||!d.logs)throw 0;ask('백업 파일로 덮어쓸까요?\n지금 이 기기의 기록이 백업 파일 내용으로 바뀌어요.',{ok:'덮어쓰기',danger:true}).then(y=>{if(y){S=Object.assign(JSON.parse(JSON.stringify(DEF)),d);migrate();save();render();alert('불러오기 완료')}})}catch(e){alert('올바른 백업 파일이 아니에요')}};r.readAsText(f)}
+async function resetAll(){if(await ask('모든 기록을 삭제할까요?\n운동·식단·체중 기록이 모두 지워지고 되돌릴 수 없어요.',{ok:'삭제',danger:true})&&await ask('정말 삭제할까요?\n마지막 확인이에요.',{ok:'모두 삭제',danger:true})){try{localStorage.removeItem(KEY)}catch(e){}S=load();render()}}
 
 render();
 /* 시작 화면: 로고가 그려진 뒤 걷히고(전체 약 0.8초), 내용이 차례로 떠오름. 화면을 누르면 바로 넘어감 */
