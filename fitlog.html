@@ -60,9 +60,25 @@ nav button.on::before{content:"";position:absolute;top:-9px;width:22px;height:2p
 .set.done input{background:#0f1d16;border-color:#3ccf8e40}
 .set.done .chk{background:linear-gradient(135deg,#52dca0,#2aa874);border-color:transparent;color:#06170f}
 .timer{font-variant-numeric:tabular-nums;font-size:24px;font-weight:700;letter-spacing:-.02em}
-#restbar{position:fixed;left:0;right:0;bottom:78px;max-width:488px;margin:0 auto;background:var(--gold);color:var(--ink);border-radius:18px;padding:12px 16px;display:none;align-items:center;justify-content:space-between;z-index:11;box-shadow:inset 0 1px 0 #ffffff66,0 14px 40px -6px #000d}
-#restbar.on{display:flex}
-#restbar button{background:#1b140818;border:1px solid #1b140826;color:var(--ink);border-radius:10px;padding:6px 10px;font-weight:700;cursor:pointer;font-family:inherit}
+#restbar{position:fixed;left:12px;right:12px;bottom:80px;max-width:496px;margin:0 auto;background:linear-gradient(160deg,#221d14 0%,#131215 70%);border:1px solid #d6b47c45;color:var(--txt);border-radius:22px;padding:14px 16px;display:none;align-items:center;gap:14px;z-index:11;box-shadow:inset 0 1px 0 #ffffff12,0 18px 50px -8px #000e;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#restbar.on{display:flex;animation:rIn .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes rIn{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
+#restbar .rring{position:relative;width:68px;height:68px;flex:none}
+#restbar svg{width:68px;height:68px;transform:rotate(-90deg)}
+#restbar .rbg{fill:none;stroke:#ffffff12;stroke-width:4}
+#restbar .rarc{fill:none;stroke:url(#ig);stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-dasharray:188.5;transition:stroke-dashoffset 1s linear}
+#restbar .timer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:17px}
+#restbar .rinfo{flex:1;min-width:0}
+#restbar .rl{font-size:12px;color:var(--acc);letter-spacing:.06em;font-weight:600}
+#restbar .rn{font-size:13px;margin:3px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#restbar .rbtns{display:flex;gap:6px}
+#restbar button{flex:1;background:#ffffff08;border:1px solid #ffffff17;color:var(--txt);border-radius:10px;padding:7px 4px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+#restbar button.skip{background:var(--gold);border-color:transparent;color:var(--ink)}
+#restbar.done{border-color:#3ccf8e80;background:linear-gradient(160deg,#10251b 0%,#131215 70%)}
+#restbar.done .rl{color:var(--ok)}#restbar.done .rarc{stroke:var(--ok)}
+#restbar.done .rring{animation:rPulse .9s ease-in-out 3}
+#restbar.done .rbtns button:not(.skip){display:none}
+@keyframes rPulse{50%{transform:scale(1.08)}}
 #modal{position:fixed;inset:0;background:#000b;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center;z-index:20}
 #modal.on{display:flex}
 .sheet{background:linear-gradient(180deg,#19191d,#121215 120px);border:1px solid #ffffff10;border-bottom:0;width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:26px 26px 0 0;padding:26px 18px calc(20px + env(safe-area-inset-bottom));position:relative;animation:up .28s cubic-bezier(.2,.8,.2,1)}
@@ -98,17 +114,17 @@ nav button.on::before{content:"";position:absolute;top:-9px;width:22px;height:2p
 .water span{width:26px;height:32px;border-radius:4px 4px 8px 8px;background:var(--card2);cursor:pointer}
 .water span.on{background:var(--c)}
 /* 시작 화면 */
-#intro{position:fixed;inset:0;z-index:100;background:radial-gradient(90% 55% at 50% 42%,#1d1810 0%,#09090b 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .7s cubic-bezier(.4,0,.2,1),visibility .7s}
+#intro{position:fixed;inset:0;z-index:100;background:radial-gradient(90% 55% at 50% 42%,#1d1810 0%,#09090b 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .35s cubic-bezier(.4,0,.2,1),visibility .35s}
 #intro.out{opacity:0;visibility:hidden}
-#intro.out .im{transform:scale(1.08);transition:transform .7s cubic-bezier(.4,0,.2,1)}
+#intro.out .im{transform:scale(1.06);transition:transform .35s cubic-bezier(.4,0,.2,1)}
 #intro .im{position:relative;width:132px;height:132px}
-#intro .im img{position:absolute;inset:16px;width:100px;height:100px;border-radius:50%;object-fit:cover;opacity:0;transform:scale(.86);animation:iPop .9s .25s cubic-bezier(.2,.8,.2,1) forwards;box-shadow:0 10px 40px -8px #d6b47c55}
+#intro .im img{position:absolute;inset:16px;width:100px;height:100px;border-radius:50%;object-fit:cover;opacity:0;transform:scale(.88);animation:iPop .45s .1s cubic-bezier(.2,.8,.2,1) forwards;box-shadow:0 10px 40px -8px #d6b47c55}
 #intro svg{position:absolute;inset:0;width:132px;height:132px;transform:rotate(-90deg)}
-#intro .ring{fill:none;stroke:url(#ig);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:409;stroke-dashoffset:409;animation:iRing 1.2s .1s cubic-bezier(.65,0,.35,1) forwards}
-#intro .glow{position:absolute;inset:-30px;border-radius:50%;background:radial-gradient(circle,#d6b47c2e 0%,transparent 62%);opacity:0;animation:iFade 1.4s .5s ease forwards}
-#intro .wm{margin-top:30px;font-size:22px;font-weight:600;letter-spacing:.5em;padding-left:.5em;color:transparent;background:linear-gradient(100deg,#a9844f 0%,#ecd3a0 30%,#fff5dc 50%,#ecd3a0 70%,#a9844f 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;opacity:0;animation:iWord 1s .55s cubic-bezier(.2,.8,.2,1) forwards,iShine 2.2s .9s ease-in-out forwards}
-#intro .tg{margin-top:12px;font-size:10px;letter-spacing:.42em;padding-left:.42em;color:#8f8a80;opacity:0;animation:iFade .8s .95s ease forwards}
-#intro .ln{margin-top:22px;width:0;height:1px;background:linear-gradient(90deg,transparent,#d6b47c,transparent);animation:iLine 1s .8s cubic-bezier(.65,0,.35,1) forwards}
+#intro .ring{fill:none;stroke:url(#ig);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:409;stroke-dashoffset:409;animation:iRing .6s cubic-bezier(.65,0,.35,1) forwards}
+#intro .glow{position:absolute;inset:-30px;border-radius:50%;background:radial-gradient(circle,#d6b47c2e 0%,transparent 62%);opacity:0;animation:iFade .6s .2s ease forwards}
+#intro .wm{margin-top:30px;font-size:22px;font-weight:600;letter-spacing:.5em;padding-left:.5em;color:transparent;background:linear-gradient(100deg,#a9844f 0%,#ecd3a0 30%,#fff5dc 50%,#ecd3a0 70%,#a9844f 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;opacity:0;animation:iWord .45s .2s cubic-bezier(.2,.8,.2,1) forwards,iShine .8s .3s ease-in-out forwards}
+#intro .tg{margin-top:12px;font-size:10px;letter-spacing:.42em;padding-left:.42em;color:#8f8a80;opacity:0;animation:iFade .35s .35s ease forwards}
+#intro .ln{margin-top:22px;width:0;height:1px;background:linear-gradient(90deg,transparent,#d6b47c,transparent);animation:iLine .45s .3s cubic-bezier(.65,0,.35,1) forwards}
 @keyframes iRing{to{stroke-dashoffset:0}}
 @keyframes iPop{to{opacity:1;transform:none}}
 @keyframes iFade{to{opacity:1}}
@@ -127,7 +143,8 @@ body.enter main>*:nth-child(5){animation-delay:.24s}body.enter main>*:nth-child(
 <div id="intro"><div class="im"><div class="glow"></div><svg viewBox="0 0 132 132"><defs><linearGradient id="ig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecd3a0"/><stop offset=".5" stop-color="#d6b47c"/><stop offset="1" stop-color="#8a6a3c"/></linearGradient></defs><circle class="ring" cx="66" cy="66" r="65"/></svg><img src="icon-192.png?v=3" alt=""></div><div class="wm">프로틴마왕</div><div class="ln"></div><div class="tg">WORKOUT · DIET</div></div>
 <header><h1 id="title">오늘</h1><div class="sub" id="hdate"></div></header>
 <main id="main"></main>
-<div id="restbar"><div><div style="font-size:12px;opacity:.8">휴식 시간</div><div class="timer" id="restt">0:00</div></div><div class="row"><button onclick="restAdd(-15)">−15</button><button onclick="restAdd(15)">+15</button><button onclick="restStop()">건너뛰기</button></div></div>
+<div id="restbar"><div class="rring"><svg viewBox="0 0 68 68"><circle cx="34" cy="34" r="30" class="rbg"/><circle cx="34" cy="34" r="30" class="rarc" id="rarc"/></svg><div class="timer" id="restt">0:00</div></div>
+ <div class="rinfo"><div class="rl" id="rlabel">휴식 중</div><div class="rn" id="rnext"></div><div class="rbtns"><button onclick="restAdd(-15)">−15초</button><button onclick="restAdd(15)">+15초</button><button class="skip" id="rskip" onclick="restStop()">건너뛰기</button></div></div></div>
 <div id="modal" onclick="if(event.target===this)closeModal()"></div>
 <nav id="nav"></nav>
 <input id="shf" type="file" accept=".csv,text/csv,text/comma-separated-values" multiple style="display:none" onchange="importSamsung(this.files);this.value=''">
@@ -415,13 +432,26 @@ function finishSession(){
 /* 휴식 타이머 */
 let audioCtx;
 function beep(){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach(t=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=880;o.connect(g);g.connect(audioCtx.destination);g.gain.setValueAtTime(.2,audioCtx.currentTime+t);o.start(audioCtx.currentTime+t);o.stop(audioCtx.currentTime+t+.15)})}catch(e){}if(navigator.vibrate)navigator.vibrate([200,100,200])}
-function restStart(){restEnd=Date.now()+S.rest*1000;$('#restbar').classList.add('on');tick()}
-function restAdd(n){restEnd+=n*1000;tick()}
-function restStop(){restEnd=0;$('#restbar').classList.remove('on')}
+/* 세트 완료 ✓ → 설정한 휴식 시간 타이머가 자동으로 뜸. 끝나면 소리·진동 + (안드로이드 앱) 휴대폰 알림. 앱을 나가도 알림은 울림 */
+let restTotal=0,restDoneT=0;
+const NAT_REST=()=>window.ProteinApp&&typeof window.ProteinApp.scheduleRest==='function'?window.ProteinApp:null;
+function nextSet(){const a=S.active;if(!a)return null;for(const e of a.ex){const si=e.sets.findIndex(s=>!s.done);if(si>=0){const s=e.sets[si];return `${e.name} ${si+1}세트 · ${s.w?s.w+'kg × ':''}${s.r}회`}}return null}
+function restSchedule(){const n=NAT_REST();if(!n)return;const nx=nextSet();try{n.scheduleRest(Math.max(1000,restEnd-Date.now()),'휴식 끝! 다음 세트 시작 💪',nx?'다음: '+nx:'모든 세트를 마쳤어요. 운동 완료를 눌러 저장하세요')}catch(e){}}
+function restCancelNative(){const n=NAT_REST();if(n)try{n.cancelRest()}catch(e){}}
+function restShow(){const b=$('#restbar');clearTimeout(restDoneT);b.classList.remove('done');b.classList.add('on');$('#rlabel').textContent='휴식 중';$('#rskip').textContent='건너뛰기';const nx=nextSet();$('#rnext').textContent=nx?'다음 · '+nx:'모든 세트 완료!'}
+function restStart(){restTotal=S.rest*1000;restEnd=Date.now()+restTotal;if(S.active){S.active.restEnd=restEnd;S.active.restTotal=restTotal;save()}restShow();restSchedule();tick()}
+function restAdd(n){if(!restEnd)return;restEnd+=n*1000;restTotal=Math.max(restTotal+n*1000,1000);if(S.active){S.active.restEnd=restEnd;S.active.restTotal=restTotal;save()}if(restEnd<=Date.now()){restEnd=Date.now();return restFinish(true)}restSchedule();tick()}
+function restStop(){restEnd=0;clearTimeout(restDoneT);$('#restbar').classList.remove('on','done');restCancelNative();if(S.active&&S.active.restEnd){delete S.active.restEnd;save()}}
+function restFinish(alert){const late=Date.now()-restEnd;restEnd=0;if(S.active&&S.active.restEnd){delete S.active.restEnd;save()}
+ if(late>5000){restStop();return}/* 앱 밖에 있었으면 휴대폰 알림이 이미 울렸음 */
+ restCancelNative();if(alert!==false)beep();const b=$('#restbar');b.classList.add('on','done');$('#rlabel').textContent='휴식 끝! 다음 세트 시작';$('#restt').textContent='GO';$('#rskip').textContent='확인';$('#rarc').style.strokeDashoffset=0;
+ restDoneT=setTimeout(()=>b.classList.remove('on','done'),5000)}
 function tick(){
  if(S.active&&$('#elapsed'))$('#elapsed').textContent=dur(Date.now()-S.active.start);
- if(restEnd){const left=restEnd-Date.now();if(left<=0){restStop();beep()}else $('#restt').textContent=dur(left+999)}}
+ if(restEnd){const left=restEnd-Date.now();if(left<=0)restFinish();else{$('#restt').textContent=dur(left+999);$('#rarc').style.strokeDashoffset=(188.5*(1-left/restTotal)).toFixed(1)}}}
 setInterval(tick,1000);
+/* 앱을 다시 열었을 때 진행 중이던 휴식 이어서 보여주기 */
+window.addEventListener('load',()=>{const a=S.active;if(a&&a.restEnd&&a.restEnd>Date.now()){restEnd=a.restEnd;restTotal=a.restTotal||S.rest*1000;restShow();tick()}});
 
 /* 종목 선택 */
 function pickExercise(cb){pickCb=cb;renderPicker()}
@@ -943,10 +973,10 @@ function importData(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{c
 function resetAll(){if(confirm('모든 기록을 삭제할까요? 되돌릴 수 없어요.')&&confirm('정말 삭제할까요?')){try{localStorage.removeItem(KEY)}catch(e){}S=load();render()}}
 
 render();
-/* 시작 화면: 로고가 그려진 뒤(약 1.6초) 걷히고, 내용이 차례로 떠오름. 화면을 누르면 바로 넘어감 */
+/* 시작 화면: 로고가 그려진 뒤 걷히고(전체 약 0.8초), 내용이 차례로 떠오름. 화면을 누르면 바로 넘어감 */
 (()=>{const el=$('#intro');if(!el)return;let done=false;const go=()=>{if(done)return;done=true;document.body.classList.add('enter');el.classList.add('out');
- setTimeout(()=>el.remove(),800);setTimeout(()=>document.body.classList.remove('enter'),1300)};
- setTimeout(go,1650);el.addEventListener('click',go)})();
+ setTimeout(()=>el.remove(),400);setTimeout(()=>document.body.classList.remove('enter'),1100)};
+ setTimeout(go,800);el.addEventListener('click',go)})();
 if(NATIVE&&S.hcOn)hcSync(true,true);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
