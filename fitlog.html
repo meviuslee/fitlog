@@ -54,11 +54,60 @@ nav button.on::before{content:"";position:absolute;top:-9px;width:22px;height:2p
 .tag{display:inline-block;background:#ffffff08;border:1px solid #ffffff10;border-radius:8px;padding:3px 8px;font-size:12px;color:var(--sub);margin:2px 4px 2px 0}
 .sethead,.set{display:grid;grid-template-columns:34px 1fr 1fr 46px;gap:8px;align-items:center}
 .sethead{font-size:12px;color:var(--sub);text-align:center;margin-bottom:4px}
-.set{margin-bottom:6px;text-align:center}
-.set input{text-align:center;padding:8px}
-.set .chk{height:38px;border-radius:11px;border:1px solid var(--line);background:#0d0d10;color:var(--sub);font-size:17px;cursor:pointer}
-.set.done input{background:#0f1d16;border-color:#3ccf8e40}
-.set.done .chk{background:linear-gradient(135deg,#52dca0,#2aa874);border-color:transparent;color:#06170f}
+.set{margin-bottom:6px;text-align:center;border-radius:13px;transition:background .2s}
+.set input{text-align:center;padding:9px 8px;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.set .sn{font-size:13px;color:var(--sub);font-weight:600}
+.set .chk{height:40px;border-radius:12px;border:1px solid var(--line);background:#0d0d10;color:#ffffff30;font-size:17px;cursor:pointer;transition:transform .12s}
+.set .chk:active{transform:scale(.9)}
+.set.next .sn{color:var(--acc)}
+.set.next input{border-color:#d6b47c66;box-shadow:0 0 0 3px #d6b47c14}
+.set.next .chk{border-color:#d6b47c80;color:var(--acc)}
+.set.done input{background:#d6b47c0d;border-color:#d6b47c26;color:#cbbf9f}
+.set.done .sn{color:var(--acc)}
+.set.done .chk{background:var(--gold);border-color:transparent;color:var(--ink);box-shadow:inset 0 1px 0 #ffffff59,0 4px 12px -6px #d6b47c99}
+/* 운동 화면 */
+.whero{background:radial-gradient(120% 90% at 100% 0%,#d6b47c1f,transparent 60%),var(--card)}
+.wh{font-size:15px;color:var(--sub);margin-top:2px}.wh b{font-size:34px;color:var(--txt);font-weight:800;letter-spacing:-.03em;margin-right:4px}
+.wstat{display:flex;gap:16px;text-align:right}.wstat b{display:block;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}.wstat span{font-size:11px;color:var(--sub)}
+.wdays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:16px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:var(--sub)}
+.wd i{width:100%;height:6px;border-radius:3px;background:#ffffff0d}
+.wd.on i{background:var(--gold);box-shadow:0 0 10px -2px #d6b47c88}
+.wd.td span{color:var(--acc);font-weight:700}
+.wtoday{margin-top:14px;padding-top:12px;border-top:1px solid #ffffff0d;font-size:14px;display:grid;gap:6px}
+.rcard{padding:18px 18px 16px;position:relative;overflow:hidden}
+.rcard:before{content:'';position:absolute;left:0;top:18px;bottom:18px;width:3px;border-radius:0 3px 3px 0;background:var(--gold)}
+.rmeta{font-size:11px;color:var(--acc);letter-spacing:.03em;margin-bottom:3px}
+.rname{font-size:19px;letter-spacing:-.02em}
+.redit{width:34px;height:34px;flex:none;border-radius:50%;border:0;background:#ffffff0a;color:var(--sub);font-size:15px;cursor:pointer}
+.rlist{margin-top:12px;display:grid;gap:7px}
+.rlist>div{display:flex;align-items:center;gap:8px;font-size:14px}
+.rlist .rn{width:20px;height:20px;flex:none;border-radius:6px;background:#ffffff0a;color:var(--sub);font-size:11px;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.rlist .rx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rlist .sub{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rgo{border:0;border-radius:999px;padding:11px 22px;background:var(--gold);color:var(--ink);font-weight:700;font-size:15px;font-family:inherit;cursor:pointer;box-shadow:inset 0 1px 0 #ffffff59,0 8px 20px -8px #d6b47c99}
+.rgo:active,.tile:active,.sbtn:active{transform:scale(.97)}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;color:var(--txt);font-family:inherit;cursor:pointer;padding:16px}
+.tile span{font-size:22px;margin-bottom:6px}.tile b{font-size:15px}.tile .sub{font-size:12px}
+.shero{background:radial-gradient(120% 90% at 100% 0%,#d6b47c24,transparent 60%),var(--card);padding:18px}
+.live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:1px;box-shadow:0 0 0 0 #3ccf8e88;animation:live 1.6s infinite}
+@keyframes live{70%{box-shadow:0 0 0 7px #3ccf8e00}100%{box-shadow:0 0 0 0 #3ccf8e00}}
+.sname{font-size:18px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sx{border:0;background:#ffffff0a;color:var(--sub);border-radius:999px;padding:7px 14px;font-size:13px;font-family:inherit;cursor:pointer}
+.timer.big{font-size:52px;font-weight:800;letter-spacing:-.04em;margin:10px 0 12px;background:linear-gradient(180deg,#fff,#cfc6b4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sprog{height:6px;border-radius:3px;background:#ffffff0d;overflow:hidden}.sprog i{display:block;height:100%;background:var(--gold);border-radius:3px;transition:width .4s}
+.sstat{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 16px;font-size:11px;color:var(--sub)}
+.sstat>div{display:flex;flex-direction:column;gap:2px}.sstat>div+div{border-left:1px solid #ffffff0d;padding-left:12px}
+.sstat b{font-size:20px;color:var(--txt);font-weight:700;font-variant-numeric:tabular-nums}.sstat b span{font-size:12px;color:var(--sub);font-weight:500}
+.sfin{width:100%}
+.excard{padding:16px}
+.exn{width:28px;height:28px;flex:none;border-radius:9px;background:#d6b47c14;box-shadow:inset 0 0 0 1px #d6b47c40;color:var(--acc);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.excard.full .exn{background:var(--gold);color:var(--ink);box-shadow:none}
+.excard.full{box-shadow:inset 0 0 0 1px #d6b47c33}
+.exc{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums;background:#ffffff08;padding:3px 9px;border-radius:999px}
+.excard.full .exc{color:var(--acc);background:#d6b47c14}
+.prev{font-size:12px;color:var(--sub);background:#ffffff05;border-radius:10px;padding:8px 10px;margin:6px 0 12px}
+.sbtn{flex:1;border:1px dashed #ffffff1f;background:none;color:var(--sub);border-radius:11px;padding:9px;font-size:13px;font-family:inherit;cursor:pointer}
 .timer{font-variant-numeric:tabular-nums;font-size:24px;font-weight:700;letter-spacing:-.02em}
 #restbar{position:fixed;left:12px;right:12px;bottom:80px;max-width:496px;margin:0 auto;background:linear-gradient(160deg,#221d14 0%,#131215 70%);border:1px solid #d6b47c45;color:var(--txt);border-radius:22px;padding:14px 16px;display:none;align-items:center;gap:14px;z-index:11;box-shadow:inset 0 1px 0 #ffffff12,0 18px 50px -8px #000e;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 #restbar.on{display:flex;animation:rIn .35s cubic-bezier(.2,.8,.2,1)}
@@ -465,16 +514,22 @@ function saveWeight(d,v){v=num(v);if(v>0)S.weights[d]=v;else delete S.weights[d]
 /* ---------- 운동 ---------- */
 V.workout=()=>{
  if(S.active)return sessionView();
- const tl=S.logs.filter(l=>l.date===today());
- return `<h2 style="margin-top:0">오늘의 운동</h2>
- ${tl.length?tl.map(l=>`<div class="card"><div class="row between"><b>✅ ${esc(l.name)}</b><span class="sub">${l.min}분</span></div><div class="sub" style="margin-top:4px">${l.ex.length}종목 · 총 볼륨 ${Math.round(vol(l)).toLocaleString()}kg</div></div>`).join(''):'<div class="card sub">아직 오늘 한 운동이 없어요. 아래 루틴에서 시작해 보세요.</div>'}
- <h2>내 루틴</h2>
- <button class="btn" style="margin-bottom:12px" onclick="openPro()">📚 프로 선수 루틴 불러오기</button>
- ${S.routines.map(r=>`<div class="card"><div class="row between"><div><b style="font-size:17px">${esc(r.name)}</b>${r.src?`<div class="sub">📚 ${esc(r.src)} 스타일</div>`:''}</div><button class="x" onclick="editRoutine('${r.id}')">편집</button></div>
- <div style="margin:8px 0 12px">${r.ex.map(e=>`<span class="tag">${esc(e.name)} ${e.sets}×${e.r}</span>`).join('')}</div>
- <button class="btn" onclick="startSession('${r.id}')">운동 시작</button></div>`).join('')}
- <div class="grid2"><button class="btn ghost" onclick="editRoutine()">+ 새 루틴</button><button class="btn ghost" onclick="startSession()">빈 운동 시작</button></div>
- <button class="btn ghost" style="margin-top:8px" onclick="pickExercise(showForm)">📖 운동 자세 사전</button>`};
+ const t=today(),tl=S.logs.filter(l=>l.date===t),wd=new Date().getDay(),mon=addDays(t,-((wd+6)%7));
+ const wk=S.logs.filter(l=>l.date>=mon&&l.date<=t),wkDays=new Set(wk.map(l=>l.date)).size,wkVol=wk.reduce((a,l)=>a+vol(l),0),wkMin=wk.reduce((a,l)=>a+(l.min||0),0);
+ const days=Array.from({length:7},(_,i)=>{const x=addDays(mon,i);return `<div class="wd ${S.logs.some(l=>l.date===x)?'on':''} ${x===t?'td':''}"><span class="${dayCls(x)}">${'월화수목금토일'[i]}</span><i></i></div>`}).join('');
+ const lastOf=id=>{for(let i=S.logs.length-1;i>=0;i--)if(S.logs[i].rid===id||S.logs[i].name===(S.routines.find(r=>r.id===id)||{}).name)return S.logs[i].date;return null};
+ const ago=d=>{if(!d)return '처음';const n=Math.round((new Date(t+'T00:00')-new Date(d+'T00:00'))/864e5);return n===0?'오늘':n===1?'어제':n+'일 전'};
+ return `<div class="card whero"><div class="row between"><div><div class="sub" style="letter-spacing:.06em;font-size:11px">THIS WEEK</div><div class="wh"><b>${wkDays}</b>일 운동</div></div>
+  <div class="wstat"><div><b>${wkMin}</b><span>분</span></div><div><b>${wkVol>=1000?(wkVol/1000).toFixed(1)+'t':Math.round(wkVol)+'kg'}</b><span>볼륨</span></div></div></div>
+  <div class="wdays">${days}</div>
+  ${tl.length?`<div class="wtoday">${tl.map(l=>`<div class="row between"><span><b style="color:var(--ok)">✓</b> ${esc(l.name)}</span><span class="sub">${l.min}분 · ${l.ex.length}종목 · ${Math.round(vol(l)).toLocaleString()}kg</span></div>`).join('')}</div>`:''}</div>
+ <div class="row between" style="margin:22px 2px 10px"><h2 style="margin:0">내 루틴</h2><button class="chip" onclick="editRoutine()">＋ 새 루틴</button></div>
+ ${S.routines.map(r=>{const sets=r.ex.reduce((a,e)=>a+e.sets,0),mins=Math.round(sets*(1.2+S.rest/60)),last=lastOf(r.id);return `<div class="card rcard">
+  <div class="row between" style="align-items:flex-start"><div style="min-width:0"><div class="rmeta">${r.ex.length}종목 · ${sets}세트 · 약 ${mins}분</div><b class="rname">${esc(r.name)}</b>${r.src?`<div class="sub" style="font-size:12px">📚 ${esc(r.src)} 스타일</div>`:''}</div><button class="redit" onclick="editRoutine('${r.id}')" aria-label="편집">✎</button></div>
+  <div class="rlist">${r.ex.slice(0,5).map((e,i)=>`<div><span class="rn">${i+1}</span><span class="rx">${esc(e.name)}</span><span class="sub">${e.sets}×${e.r}${e.w?` · ${e.w}kg`:''}</span></div>`).join('')}${r.ex.length>5?`<div class="sub" style="padding-left:28px">외 ${r.ex.length-5}종목</div>`:''}</div>
+  <div class="row between" style="margin-top:14px"><span class="sub" style="font-size:12px">마지막 운동 · ${ago(last)}</span><button class="rgo" onclick="startSession('${r.id}')">▶ 시작</button></div></div>`}).join('')}
+ <div class="grid2" style="margin-top:4px"><button class="card tile" onclick="openPro()"><span>📚</span><b>프로 루틴</b><div class="sub">선수 스타일 불러오기</div></button><button class="card tile" onclick="pickExercise(showForm)"><span>📖</span><b>자세 사전</b><div class="sub">동작·근육 보기</div></button></div>
+ <button class="btn ghost" onclick="startSession()">빈 운동으로 시작</button>`};
 async function startSession(id){
  if(S.active&&!await ask('진행 중인 운동이 있어요\n새로 시작하면 지금 기록은 사라져요.',{ok:'새로 시작',danger:true}))return;
  const r=S.routines.find(x=>x.id===id);
@@ -482,15 +537,22 @@ async function startSession(id){
  save();go('workout')}
 function lastSets(name){for(let i=S.logs.length-1;i>=0;i--){const e=S.logs[i].ex.find(x=>x.name===name);if(e)return {date:S.logs[i].date,sets:e.sets}}return null}
 function prevText(name){const p=lastSets(name);if(!p)return '이전 기록 없음';return `지난번(${p.date.slice(5).replace('-','/')}): `+p.sets.map(s=>`${s.w}×${s.r}`).join(', ')}
-function sessionView(){const a=S.active;
- return `<div class="card"><div class="row between"><div><div class="sub">${esc(a.name)}</div><div class="timer" id="elapsed">${dur(Date.now()-a.start)}</div></div>
- <div class="row"><button class="btn ghost sm" onclick="cancelSession()">취소</button><button class="btn green sm" onclick="finishSession()">운동 완료</button></div></div></div>
- ${a.ex.map((e,ei)=>`<div class="card"><div class="row between"><b style="font-size:16px">${esc(e.name)}</b><button class="x" onclick="delEx(${ei})">✕</button></div>${formThumb(e.name,ei)}
- <div class="sub" style="margin:4px 0 10px">${esc(prevText(e.name))}</div>
- <div class="sethead"><span>세트</span><span>kg</span><span>회</span><span>완료</span></div>
- ${e.sets.map((s,si)=>`<div class="set ${s.done?'done':''}"><span class="sub">${si+1}</span><input type="number" inputmode="decimal" value="${s.w}" onchange="setVal(${ei},${si},'w',this.value)"><input type="number" inputmode="numeric" value="${s.r}" onchange="setVal(${ei},${si},'r',this.value)"><button class="chk" onclick="toggleSet(${ei},${si})">✓</button></div>`).join('')}
- <div class="row" style="margin-top:6px"><button class="btn ghost sm" onclick="addSet(${ei})">+ 세트 추가</button><button class="btn ghost sm" onclick="rmSet(${ei})">− 세트 삭제</button></div></div>`).join('')}
- <button class="btn ghost" onclick="pickExercise(addSessionEx)">+ 종목 추가</button>`}
+function sessionView(){const a=S.active,all=a.ex.flatMap(e=>e.sets),dn=all.filter(s=>s.done),pct=all.length?dn.length/all.length:0;
+ const v=dn.reduce((x,s)=>x+s.w*s.r,0);let nx=null;a.ex.some((e,ei)=>{const si=e.sets.findIndex(s=>!s.done);if(si>=0){nx=[ei,si];return true}});
+ return `<div class="card shero"><div class="row between"><div style="min-width:0"><div class="sub" style="letter-spacing:.06em;font-size:11px"><span class="live"></span>IN PROGRESS</div><div class="sname">${esc(a.name)}</div></div>
+  <button class="sx" onclick="cancelSession()">취소</button></div>
+  <div class="timer big" id="elapsed">${dur(Date.now()-a.start)}</div>
+  <div class="sprog"><i style="width:${pct*100}%"></i></div>
+  <div class="sstat"><div><b>${dn.length}<span>/${all.length}</span></b>세트</div><div><b>${Math.round(pct*100)}<span>%</span></b>진행</div><div><b>${Math.round(v).toLocaleString()}<span>kg</span></b>볼륨</div></div>
+  <button class="btn sfin" onclick="finishSession()">운동 완료</button></div>
+ ${a.ex.map((e,ei)=>{const d=e.sets.filter(s=>s.done).length,full=e.sets.length&&d===e.sets.length;return `<div class="card excard ${full?'full':''}">
+  <div class="row between"><div class="row" style="gap:10px;min-width:0"><span class="exn">${full?'✓':ei+1}</span><b style="font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.name)}</b></div><div class="row" style="gap:6px"><span class="exc">${d}/${e.sets.length}</span><button class="x" onclick="delEx(${ei})" aria-label="종목 삭제">✕</button></div></div>
+  ${formThumb(e.name,ei)}
+  <div class="prev">${esc(prevText(e.name))}</div>
+  <div class="sethead"><span>세트</span><span>kg</span><span>회</span><span></span></div>
+  ${e.sets.map((s,si)=>`<div class="set ${s.done?'done':''} ${nx&&nx[0]===ei&&nx[1]===si?'next':''}"><span class="sn">${si+1}</span><input type="number" inputmode="decimal" value="${s.w}" onchange="setVal(${ei},${si},'w',this.value)"><input type="number" inputmode="numeric" value="${s.r}" onchange="setVal(${ei},${si},'r',this.value)"><button class="chk" onclick="toggleSet(${ei},${si})" aria-label="${si+1}세트 완료">✓</button></div>`).join('')}
+  <div class="row" style="margin-top:8px;gap:8px"><button class="sbtn" onclick="addSet(${ei})">＋ 세트</button><button class="sbtn" onclick="rmSet(${ei})">− 세트</button></div></div>`}).join('')}
+ <button class="btn ghost" onclick="pickExercise(addSessionEx)">＋ 종목 추가</button>`}
 function addSessionEx(n){const p=lastSets(n);S.active.ex.push({name:n,sets:p?p.sets.map(s=>({w:s.w,r:s.r,done:false})):[{w:0,r:10,done:false}]});save();render()}
 function setVal(ei,si,k,v){S.active.ex[ei].sets[si][k]=num(v);save()}
 function toggleSet(ei,si){const s=S.active.ex[ei].sets[si];s.done=!s.done;save();render();if(s.done)restStart()}
