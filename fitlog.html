@@ -226,12 +226,12 @@ nav button.on::before{content:"";position:absolute;top:-9px;width:22px;height:2p
 .rgo .ic{width:14px;height:14px}
 /* 홈 화면 */
 .hhero{background:radial-gradient(120% 90% at 100% 0%,#d6b47c26,transparent 60%),var(--card);padding:20px 18px 16px}
-.hh{font-size:16px;color:var(--sub);margin-top:4px;font-weight:500}.hh b{font-size:30px;color:var(--txt);font-weight:800;letter-spacing:-.03em;margin-right:3px}
-.flame{width:50px;height:50px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;background:#ffffff08;filter:grayscale(1);opacity:.5}
+.hh{font-size:14px;color:var(--sub);margin-top:2px;font-weight:500;white-space:nowrap}.hh b{font-size:24px;color:var(--txt);font-weight:800;letter-spacing:-.03em;margin-right:2px}
+.flame{width:42px;height:42px;flex:none;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;background:#ffffff08;filter:grayscale(1);opacity:.5}
 .flame.on{background:radial-gradient(circle at 50% 60%,#ff9a3c33,#d6b47c0d);box-shadow:inset 0 0 0 1px #d6b47c40;filter:none;opacity:1}
 .week span.td:not(.on){box-shadow:inset 0 0 0 1.5px var(--acc);color:var(--acc);font-weight:700}
 .hstat{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px;padding-top:14px;border-top:1px solid #ffffff0d;font-size:11px;color:var(--sub);text-align:center}
-.hstat>div{display:flex;flex-direction:column;gap:2px}.hstat>div+div{border-left:1px solid #ffffff0d}
+.hstat>div{display:flex;flex-direction:column;gap:2px;white-space:nowrap;min-width:0}.hstat>div+div{border-left:1px solid #ffffff0d}
 .hstat b{font-size:18px;color:var(--txt);font-weight:700;font-variant-numeric:tabular-nums}.hstat b span{font-size:11px;color:var(--sub);font-weight:500;margin-left:1px}
 .hlive{width:100%;display:flex;align-items:center;gap:14px;color:var(--txt);font-family:inherit;cursor:pointer;background:linear-gradient(135deg,#2a2216,#16140f);border-color:#d6b47c40}
 .hlive b{font-size:17px;display:block;margin-top:3px}
@@ -611,7 +611,7 @@ V.home=()=>{
   const p=e.map((x,i)=>`${(i*W/(e.length-1)).toFixed(1)},${(4+(mx-x[1])/r*(H-8)).toFixed(1)}`).join(' ');
   return `<svg viewBox="0 0 ${W} ${H}" class="spark"><polyline points="${p}" fill="none" stroke="#d6b47c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${W}" cy="${(4+(mx-v[v.length-1])/r*(H-8)).toFixed(1)}" r="3" fill="#d6b47c"/></svg>`})();
  return `
- <div class="card hhero"><div class="row between" style="align-items:flex-start"><div><div class="sub" style="font-size:13px">${greet}</div><div class="hh">${st?`<b>${st}</b>일 연속 운동 중`:'오늘 운동을 시작해 볼까요?'}</div></div><div class="flame ${st?'on':''}">🔥</div></div>
+ <div class="card hhero"><div class="row between" style="align-items:flex-start"><div style="min-width:0"><div class="sub" style="font-size:12px">${greet}</div><div class="hh">${st?`<b>${st}</b>일 연속 운동`:'오늘 운동을 시작해요'}</div></div><div class="flame ${st?'on':''}">🔥</div></div>
   <div class="week" style="margin-top:16px">${wk}</div>
   <div class="hstat"><div><b>${wkN}<span>회</span></b>최근 7일</div><div><b>${Math.round(sum.kcal).toLocaleString()}<span>kcal</span></b>오늘 섭취</div><div><b>${((act(t)||{}).steps||0).toLocaleString()}<span>보</span></b>오늘 걸음</div></div></div>
  ${a?`<button class="card hlive" onclick="go('workout')"><div style="flex:1;min-width:0;text-align:left"><div class="sub" style="font-size:11px;letter-spacing:.06em"><span class="live"></span>IN PROGRESS · <span id="helapsed">${dur(Date.now()-a.start)}</span></div><b>${esc(a.name)}</b><div class="sprog" style="margin-top:8px"><i style="width:${aAll.length?aDone/aAll.length*100:0}%"></i></div></div><div class="hgo"><small>${aDone}/${aAll.length}</small><span>이어하기${ico('r')}</span></div></button>`:''}
