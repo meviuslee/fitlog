@@ -85,6 +85,11 @@ nav button.on::before{content:"";position:absolute;top:-9px;width:22px;height:2p
 .week div{text-align:center;font-size:11px;color:var(--sub);letter-spacing:.04em}
 .week span{display:flex;width:34px;height:34px;border-radius:17px;background:#ffffff06;border:1px solid #ffffff10;margin-top:7px;align-items:center;justify-content:center;font-size:14px;color:var(--txt);font-variant-numeric:tabular-nums}
 .week span.on{background:var(--gold);border-color:transparent;color:var(--ink);font-weight:700;box-shadow:0 4px 14px -4px #d6b47c99}
+/* 토요일 파랑, 일요일·공휴일 빨강 (오늘 표시·운동한 날 금색 배경은 그대로) */
+.sat,.week .sat,.cal .dh.sat{color:#6ea8ff}
+.sun,.week .sun,.cal .dh.sun{color:#ff6b6b}
+.week .sat span:not(.on){color:#6ea8ff}.week .sun span:not(.on){color:#ff6b6b}
+.cal .d.today.sat,.cal .d.today.sun{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--acc)}
 .mealitem{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid #ffffff0d;font-size:14px}
 .rex{display:grid;grid-template-columns:1fr 52px 60px 52px 28px;gap:6px;align-items:center;margin-bottom:6px}
 .rex input{padding:8px 4px;text-align:center;font-size:14px}
@@ -306,6 +311,14 @@ const fmt=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const today=()=>fmt(new Date());
 const addDays=(s,n)=>{const d=new Date(s+'T00:00');d.setDate(d.getDate()+n);return fmt(d)};
 const kdate=s=>{const d=new Date(s+'T00:00');return `${d.getMonth()+1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]})`};
+/* 공휴일 (관공서 공휴일 + 대체·임시공휴일). 2028년부터는 매년 6월쯤 발표되는 월력요항을 보고 추가 */
+const HOLI={};[
+ ['2025','01-01 신정|01-27 임시공휴일|01-28 설날 연휴|01-29 설날|01-30 설날 연휴|03-01 삼일절|03-03 대체공휴일|05-05 어린이날·부처님오신날|05-06 대체공휴일|06-03 대통령선거|06-06 현충일|08-15 광복절|10-03 개천절|10-05 추석 연휴|10-06 추석|10-07 추석 연휴|10-08 대체공휴일|10-09 한글날|12-25 성탄절'],
+ ['2026','01-01 신정|02-16 설날 연휴|02-17 설날|02-18 설날 연휴|03-01 삼일절|03-02 대체공휴일|05-01 노동절|05-05 어린이날|05-24 부처님오신날|05-25 대체공휴일|06-03 지방선거|06-06 현충일|07-17 제헌절|08-15 광복절|08-17 대체공휴일|09-24 추석 연휴|09-25 추석|09-26 추석 연휴|10-03 개천절|10-05 대체공휴일|10-09 한글날|12-25 성탄절'],
+ ['2027','01-01 신정|02-06 설날 연휴|02-07 설날|02-08 설날 연휴|02-09 대체공휴일|03-01 삼일절|05-01 노동절|05-03 대체공휴일|05-05 어린이날|05-13 부처님오신날|06-06 현충일|07-17 제헌절|07-19 대체공휴일|08-15 광복절|08-16 대체공휴일|09-14 추석 연휴|09-15 추석|09-16 추석 연휴|10-03 개천절|10-04 대체공휴일|10-09 한글날|10-11 대체공휴일|12-25 성탄절|12-27 대체공휴일']
+].forEach(([y,s])=>s.split('|').forEach(x=>{HOLI[y+'-'+x.slice(0,5)]=x.slice(6)}));
+/* 날짜 색: 일요일·공휴일 → 빨강(sun), 토요일 → 파랑(sat) */
+const dayCls=s=>{const w=new Date(s+'T00:00').getDay();return HOLI[s]||w===0?'sun':w===6?'sat':''};
 const dur=ms=>{const t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+':'+pad(m):m)+':'+pad(s)};
 const r1=n=>Math.round(n*10)/10;
 const num=v=>{const n=parseFloat(v);return isNaN(n)?0:n};
@@ -336,7 +349,7 @@ const V={};
 /* ---------- 홈 ---------- */
 V.home=()=>{
  const t=today(),sum=sumDay(t),tl=S.logs.filter(l=>l.date===t),st=streak();
- let wk='';for(let i=6;i>=0;i--){const d=addDays(t,-i),on=S.logs.some(l=>l.date===d);wk+=`<div>${'일월화수목금토'[new Date(d+'T00:00').getDay()]}<span class="${on?'on':''}">${+d.slice(8)}</span></div>`}
+ let wk='';for(let i=6;i>=0;i--){const d=addDays(t,-i),on=S.logs.some(l=>l.date===d);wk+=`<div class="${dayCls(d)}">${'일월화수목금토'[new Date(d+'T00:00').getDay()]}<span class="${on?'on':''}">${+d.slice(8)}</span></div>`}
  return `
  <div class="card"><div class="row between"><div><div class="sub">연속 운동</div><div class="big">🔥 ${st}일</div></div><div style="text-align:right"><div class="sub">이번 주 운동</div><div class="big">${S.logs.filter(l=>l.date>addDays(t,-7)).length}회</div></div></div>
  <div class="week" style="margin-top:14px">${wk}</div></div>
@@ -523,14 +536,14 @@ function addCustom(){const n=$('#cn').value.trim();if(!n){alert('음식 이름�
 /* ---------- 기록 ---------- */
 V.stats=()=>{
  const y=calM.getFullYear(),m=calM.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),t=today();
- let cells='일월화수목금토'.split('').map(d=>`<div class="dh">${d}</div>`).join('')+'<div></div>'.repeat(first);
- for(let i=1;i<=days;i++){const d=`${y}-${pad(m+1)}-${pad(i)}`;cells+=`<div class="d ${d===selDay?'sel':''} ${d===t?'today':''}" onclick="selDay='${d}';render()">${i}<div class="dots">${S.logs.some(l=>l.date===d)?'<b style="background:var(--ok)"></b>':''}${hasDiet(d)?'<b style="background:var(--c)"></b>':''}${S.weights[d]?'<b style="background:var(--f)"></b>':''}${S.activity[d]&&S.activity[d].steps>=S.goals.steps?'<b style="background:#a78bfa"></b>':''}</div></div>`}
+ let cells='일월화수목금토'.split('').map((d,i)=>`<div class="dh ${i===0?'sun':i===6?'sat':''}">${d}</div>`).join('')+'<div></div>'.repeat(first);
+ for(let i=1;i<=days;i++){const d=`${y}-${pad(m+1)}-${pad(i)}`;cells+=`<div class="d ${dayCls(d)} ${d===selDay?'sel':''} ${d===t?'today':''}" onclick="selDay='${d}';render()"${HOLI[d]?` title="${HOLI[d]}"`:''}>${i}<div class="dots">${S.logs.some(l=>l.date===d)?'<b style="background:var(--ok)"></b>':''}${hasDiet(d)?'<b style="background:var(--c)"></b>':''}${S.weights[d]?'<b style="background:var(--f)"></b>':''}${S.activity[d]&&S.activity[d].steps>=S.goals.steps?'<b style="background:#a78bfa"></b>':''}</div></div>`}
  const mp=`${y}-${pad(m+1)}`,ml=S.logs.filter(l=>l.date.startsWith(mp)),sl=S.logs.filter(l=>l.date===selDay),ss=sumDay(selDay);
  return `<div class="card"><div class="row between" style="margin-bottom:10px"><button class="btn ghost sm" onclick="calM=new Date(${y},${m-1},1);render()">◀</button><b>${y}년 ${m+1}월</b><button class="btn ghost sm" onclick="calM=new Date(${y},${m+1},1);render()">▶</button></div>
  <div class="cal">${cells}</div>
  <div class="row sub" style="justify-content:center;gap:14px;margin-top:10px;font-size:12px"><span><b style="color:var(--ok)">●</b> 운동</span><span><b style="color:var(--c)">●</b> 식단</span><span><b style="color:var(--f)">●</b> 체중</span><span><b style="color:#a78bfa">●</b> 걸음 목표</span></div></div>
  <div class="grid2"><div class="card"><div class="sub">이번 달 운동</div><div class="big">${ml.length}회</div></div><div class="card"><div class="sub">이번 달 총 볼륨</div><div class="big">${Math.round(ml.reduce((a,l)=>a+vol(l),0)/1000*10)/10}t</div></div></div>
- <h2>${kdate(selDay)}</h2>
+ <h2><span class="${dayCls(selDay)}">${kdate(selDay)}</span>${HOLI[selDay]?` <span class="sun" style="font-size:12px;font-weight:500">· ${HOLI[selDay]}</span>`:''}</h2>
  ${sl.map(l=>`<div class="card"><div class="row between"><b>${esc(l.name)}</b><div class="row"><span class="sub">${l.min}분 · ${Math.round(vol(l)).toLocaleString()}kg</span><button class="x" onclick="delLog('${l.id}')">🗑</button></div></div>
  ${l.ex.map(e=>`<div style="margin-top:8px;font-size:14px">${esc(e.name)}<div class="sub">${e.sets.map(s=>`${s.w}kg×${s.r}`).join(' · ')}</div></div>`).join('')}</div>`).join('')}
  <div class="card"><div class="row between"><span>🍽️ 섭취 칼로리</span><b>${Math.round(ss.kcal)} kcal</b></div><div class="sub" style="margin-top:4px">탄 ${r1(ss.c)}g · 단 ${r1(ss.p)}g · 지 ${r1(ss.f)}g</div>
