@@ -229,9 +229,11 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .gin.has-stp input{padding-right:78px}
 .gin.has-stp>span{right:44px}
-.gm .gin.has-stp input{padding-right:52px;padding-left:10px}.gm .gin.has-stp>span{right:34px}
+/* 탄단지 칸은 좁아서 버튼을 입력칸 아래 가로로 배치 */
+.gm label{white-space:nowrap}
+.gm .gin.has-stp input{padding:9px 22px 9px 8px;text-align:center;min-width:0}.gm .gin.has-stp>span{right:9px;top:21px}
+.gm .stp{position:static;width:auto;flex-direction:row-reverse;gap:4px;margin-top:5px;height:26px}
 .stp{position:absolute;right:5px;top:5px;bottom:5px;width:30px;display:flex;flex-direction:column;gap:2px}
-.gm .stp{width:24px}
 .stp button{flex:1;border:0;border-radius:7px;background:#d6b47c14;box-shadow:inset 0 0 0 1px #d6b47c33;color:var(--acc);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .15s,transform .1s}
 .stp button .ic{width:13px;height:13px;stroke-width:2.8}
 .stp button:active{background:var(--gold);color:var(--ink);transform:scale(.92)}
@@ -261,7 +263,13 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 /* 기록 화면 */
 .big small{font-size:13px;color:var(--sub);font-weight:500;margin-left:3px}
 .h2s{font-size:12px;color:var(--sub);font-weight:400;margin-left:6px}
-.calm{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.1}.calm span{font-size:15px;color:var(--sub);font-weight:500;margin-left:2px}
+/* 달력 크기 줄이기 */
+.calcard .cal{gap:2px}
+.calcard .cal .dh{padding:2px 0;font-size:10px}
+.calcard .cal .d{min-height:34px;padding:4px 0 2px;font-size:13px;border-radius:10px}
+.calcard .dots{height:4px;margin-top:2px;gap:2px}.calcard .dots b{width:4px;height:4px}
+.calcard .calleg{margin-top:8px}.calcard .mstat{margin-top:12px;padding-top:10px}
+.calm{font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.1}.calm span{font-size:15px;color:var(--sub);font-weight:500;margin-left:2px}
 .cnav{width:36px;height:36px;border-radius:50%;border:1px solid #ffffff14;background:#ffffff08;color:var(--txt);font-size:20px;line-height:1;cursor:pointer;font-family:inherit}
 .calcard .cal .d.sel{background:var(--gold);color:var(--ink);box-shadow:0 6px 16px -8px #d6b47c99;font-weight:700}
 .calcard .cal .d.sel.sat,.calcard .cal .d.sel.sun{color:var(--ink)}
@@ -1265,7 +1273,7 @@ V.settings=()=>{const g=S.goals,mk=g.c*4+g.p*4+g.f*9||1,pc=x=>Math.round(x/mk*10
  <div class="card">${sec('🎯','하루 목표','칼로리와 탄단지 비율')}
   <div class="gk"><label>칼로리</label><div class="gin"><input type="number" inputmode="numeric" value="${g.kcal}" onchange="setGoal('kcal',this.value)"><span>kcal</span></div></div>
   <div class="mixbar"><i style="width:${pc(g.c*4)}%;background:var(--c)"></i><i style="width:${pc(g.p*4)}%;background:var(--p)"></i><i style="width:${pc(g.f*9)}%;background:var(--f)"></i></div>
-  <div class="gm">${[['c','탄수화물','var(--c)',4],['p','단백질','var(--p)',4],['f','지방','var(--f)',9]].map(([k,l,c,u])=>`<div><label><i style="background:${c}"></i>${l} <span>${pc(g[k]*u)}%</span></label><div class="gin"><input type="number" inputmode="numeric" value="${g[k]}" onchange="setGoal('${k}',this.value)"><span>g</span></div></div>`).join('')}</div>
+  <div class="gm">${[['c','탄수','var(--c)',4],['p','단백질','var(--p)',4],['f','지방','var(--f)',9]].map(([k,l,c,u])=>`<div><label><i style="background:${c}"></i>${l} <span>${pc(g[k]*u)}%</span></label><div class="gin"><input type="number" inputmode="numeric" value="${g[k]}" onchange="setGoal('${k}',this.value)"><span>g</span></div></div>`).join('')}</div>
   <div class="sub" style="font-size:12px;margin-top:10px;${Math.abs(mk-g.kcal)>100?'color:#e0a458':''}">탄단지 합계 ${Math.round(mk).toLocaleString()}kcal${Math.abs(mk-g.kcal)>100?` · 목표 칼로리와 ${Math.round(Math.abs(mk-g.kcal))}kcal 차이`:''}</div>
   <div class="grid2" style="margin-top:12px"><div class="gk"><label>💧 물</label><div class="gin"><input type="number" inputmode="numeric" value="${g.water}" onchange="setGoal('water',this.value)"><span>잔</span></div></div><div class="gk"><label>👟 걸음</label><div class="gin"><input type="number" inputmode="numeric" value="${g.steps}" onchange="setGoal('steps',this.value)"><span>보</span></div></div></div>
   <button class="srow" onclick="autoGoal()"><span>⚡</span><div><b>체중으로 목표 자동 계산</b><div class="sub">감량 · 유지 · 증량</div></div><em>${ico('r')}</em></button></div>
