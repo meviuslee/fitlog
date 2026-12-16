@@ -106,6 +106,14 @@ nav button.on::before{content:"";position:absolute;top:-9px;width:22px;height:2p
 .excard.full{box-shadow:inset 0 0 0 1px #d6b47c33}
 .exc{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums;background:#ffffff08;padding:3px 9px;border-radius:999px}
 .excard.full .exc{color:var(--acc);background:#d6b47c14}
+.mcb{display:flex;align-items:center;gap:6px;width:100%;margin:10px 0 2px;padding:9px 12px;border-radius:10px;border:1px dashed #d6b47c59;background:#d6b47c0a;color:var(--acc);font-size:13px;font-family:inherit;text-align:left;cursor:pointer}
+.mcb.on{border-style:solid;border-color:#d6b47c40;color:var(--txt)}.mcb b{color:var(--acc);font-weight:600}.mcb span{margin-left:auto;display:inline-flex;color:var(--sub)}.mcb .ic{width:16px;height:16px}
+.mcbr{display:flex;gap:6px;margin-bottom:10px}.mcbr button{flex:1 1 auto;min-width:0;white-space:nowrap;padding:9px 6px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--sub);font-size:12.5px;letter-spacing:-.02em;font-family:inherit;cursor:pointer}
+.mcbr button.on{border-color:var(--acc);color:var(--acc);background:#d6b47c14;font-weight:600}
+.mcl{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.mci{display:flex;align-items:center;gap:8px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:14px;font-family:inherit;text-align:left;cursor:pointer}
+.mci span{flex:1}.mci small{font-size:10px;color:var(--sub);background:#ffffff0a;padding:2px 6px;border-radius:6px;white-space:nowrap}.mci.on{border-color:var(--acc);background:#d6b47c14}
+.lmc{font-size:11px;color:var(--acc);margin:2px 0 0 30px}
 .prev{font-size:12px;color:var(--sub);background:#ffffff05;border-radius:10px;padding:8px 10px;margin:6px 0 12px}
 .sbtn{flex:1;border:1px dashed #ffffff1f;background:none;color:var(--sub);border-radius:11px;padding:9px;font-size:13px;font-family:inherit;cursor:pointer}
 .timer{font-variant-numeric:tabular-nums;font-size:24px;font-weight:700;letter-spacing:-.02em}
@@ -475,6 +483,74 @@ const LIB={
  맨몸:['줄넘기','버피','인터벌 러닝']}};
 const EQS=['전체','바벨','덤벨','머신','케이블','맨몸','기타'];
 
+/* ---------- 회사별 머신 (운동 중 종목마다 어떤 회사의 어떤 머신을 썼는지 고르기) ----------
+   모델명은 공식 목록 그대로 (2026-12 조사):
+   H = Hammer Strength: lifefitness.com Hammer Strength Plate Loaded · Select · MTS 카탈로그
+   A = Arsenal Strength: 공식 판매처 Performaxx(performaxx.com.au) Arsenal Strength 전체 84개 목록 (Reloaded · M1 · Forgex · Alpha)
+   G = gym80: gym80.de Plate Loaded(Pure Kraft) 66개 · Weight Stack(Sygnum) 91개 목록
+   K = 국산: 헬스장마다 회사·모델이 달라서 사용자가 직접 추가 (S.myMc) */
+const MCB=[['K','국산'],['H','해머스트렝스'],['A','아스널'],['G','짐80']];
+const MCBN={K:'국산',H:'Hammer Strength',A:'Arsenal',G:'gym80'};
+const MC={
+'체스트 프레스 머신':{H:['Iso-Lateral Bench Press','Iso-Lateral Horizontal Bench Press','Iso-Lateral Wide Chest','Iso-Lateral Chest / Back','Select Chest Press','MTS Iso-Lateral Chest Press'],A:['Reloaded Iso Flat Press','Reloaded Vertical Chest Press','Forgex Converging Chest Press','Forgex Wide Chest Press'],G:['Pure Kraft Seated Chest Press Dual','Pure Kraft Bench Press Dual','Pure Kraft-Strong Bench Press Dual','Pure Kraft Lying Inner Chest Dual','Sygnum Seated Chest Press','Sygnum Dual Chest Press','Sygnum Inner Chest Press']},
+'인클라인 체스트 프레스 머신':{H:['Iso-Lateral Incline Press','Iso-Lateral Super Incline Press','MTS Iso-Lateral Incline Press'],A:['Reloaded Iso Incline Press'],G:['Pure Kraft Incline Chest Press Dual','Pure Kraft-Strong Incline Bench Press Dual','Sygnum Incline Chest Press','Sygnum Dual Incline Chest Press']},
+'디클라인 체스트 프레스 머신':{H:['Iso-Lateral Decline Chest Press','MTS Iso-Lateral Decline Press'],G:['Pure Kraft Decline Chest Press Dual','Pure Kraft-Strong Decline Bench Press Dual']},
+'스탠딩 체스트 프레스 머신':{A:['Reloaded Standing Chest Press']},
+'펙덱 플라이':{H:['Select Pectoral Fly','Select Pectoral Fly/Rear Deltoid','Plate Loaded Super Fly'],A:['M1 Pec Fly/Rear Delt','Forgex Upright Decline Fly'],G:['Sygnum Butterfly','Sygnum Butterfly with Pads','Sygnum Chest Crossover Machine','Pure Kraft Butterfly Dual','Pure Kraft Chest Crossover Dual','Pure Kraft Decline Butterfly Dual']},
+'인클라인 펙덱 플라이':{A:['Reloaded Incline Fly']},
+'딥스 머신':{H:['Plate Loaded Seated Dip','Select Assist Dip Chin'],A:['Reloaded Tricep Kickback/Dip'],G:['Sygnum Dip Machine','Sygnum Kneeling / Chinning-Dipping Machine','Pure Kraft Triceps Dip Dual']},
+'스미스머신 벤치프레스':{A:['Alpha Smith Machine']},
+'랫풀다운':{H:['Iso-Lateral Front Lat Pulldown','Iso-Lateral Wide Pulldown','Select Lat Pulldown','Select Fixed Pulldown','MTS Iso-Lateral Front Pulldown'],A:['Reloaded Iso Lat Pulldown','Reloaded Multi Grip Pulldown/High Row'],G:['Pure Kraft Lat Pulldown Dual','Sygnum Lat Pulldown Machine','Sygnum Dual Lat Pulldown','Sygnum Iso Lat','Sygnum Lat Pull Station']},
+'체스트 서포티드 로우 머신':{H:['Iso-Lateral Row','Iso-Lateral D.Y. Row','MTS Iso-Lateral Row'],A:['Reloaded Iso Multi Row','Reloaded Vertical Row','Forgex Diverging Row'],G:['Pure Kraft Seated Row Dual','Sygnum Seated Row Machine','Sygnum Dual Seated Row','Sygnum Incline Row Combo']},
+'시티드 로우 머신':{H:['Select Seated Row','Iso-Lateral Row'],A:['Forgex Seated Row','Reloaded Iso Multi Row'],G:['Sygnum Seated Row Machine','Sygnum Seated Row without Chest Support','Sygnum Rowing Station','Pure Kraft Seated Row Dual']},
+'하이 로우 머신':{H:['Iso-Lateral High Row','MTS Iso-Lateral High Row'],A:['Forgex Scorpion High Row','Reloaded Multi Grip Pulldown/High Row'],G:['Pure Kraft High Row Dual','Pure Kraft High Row Dual with Movable Handles']},
+'로우 로우 머신':{H:['Iso-Lateral Low Row'],A:['Reloaded Lever Row','Reloaded Linear Smith Row'],G:['Pure Kraft Low Row Dual','Pure Kraft Power Row Dual','Pure Kraft Linear Row']},
+'체스트 서포티드 티바 로우':{H:['T-Bar Row','Iso-Lateral T-Bar Row'],A:['Reloaded T-Bar Row'],G:['Pure Kraft T-Bar Row']},
+'원암 로우 머신':{H:['Iso-Lateral Row','Iso-Lateral Low Row','Iso-Lateral High Row'],A:['Reloaded Iso Multi Row'],G:['Pure Kraft Low Row Dual']},
+'바벨 로우 머신':{G:['Pure Kraft Bent Over Row'],A:['Reloaded Linear Smith Row']},
+'풀오버 머신':{H:['Plate Loaded Pullover'],G:['Sygnum Pull Over Machine','Pure Kraft Pullover']},
+'어시스트 풀업 머신':{H:['Select Assist Dip Chin'],G:['Sygnum Kneeling / Chinning-Dipping Machine']},
+'백 익스텐션 머신':{H:['Select Back Extension','Glute Ham / Reverse Hyper'],A:['Alpha 45 Degree Back Extension','Reloaded Posterior Chain Developer'],G:['Sygnum Lower Back Machine','Sygnum Abdominal and Back Combo']},
+'레그프레스':{H:['Plate Loaded Linear Leg Press','Select Seated Leg Press'],A:['Reloaded Linear Leg Press','Reloaded Bilateral Leg Press','Reloaded Horizontal Leg Press','Forgex Pivot Leg Press'],G:['Pure Kraft 45 Degrees Linear Leg Press','Pure Kraft 45 Degrees Pivot Leg Press','Pure Kraft Seated Leg Press Dual','Pure Kraft-Strong Leg Press Dual','Sygnum Seated Leg Press','Sygnum Lying Leg Press','Sygnum Dual Leg Press','Sygnum Innovation Leg Press']},
+'버티컬 레그프레스':{A:['Reloaded Vertical Leg Press'],G:['Pure Kraft Vertical Leg Press']},
+'핵 스쿼트':{H:['Plate Loaded Hack Squat'],A:['Reloaded Linear Hack Squat'],G:['Pure Kraft Hack Squat']},
+'핵 프레스':{H:['Plate Loaded Super Squat Press'],A:['Reloaded Hip Hack Press']},
+'펜듈럼 스쿼트':{H:['Plate Loaded Pendulum-X Squat'],A:['Reloaded Pendulum Squat'],G:['Pure Kraft Pendulum Squat']},
+'브이 스쿼트':{H:['Plate Loaded Reverse V-Squat','Plate Loaded Super Squat Press'],A:['Reloaded Power Squat'],G:['Pure Kraft Squat Machine','Pure Kraft Leverage Squat']},
+'벨트 스쿼트':{H:['Plate Loaded Belt Squat'],A:['Reloaded Belt Squat'],G:['Pure Kraft Belt Squat']},
+'스미스머신 스쿼트':{A:['Alpha Smith Machine']},
+'레그 익스텐션':{H:['Iso-Lateral Leg Extension','Select Leg Extension','MTS Iso-Lateral Leg Extension'],A:['M1 Leg Extension','Forgex Leg Extension','Reloaded Leg Extension/Seated Leg Curl'],G:['Sygnum Leg Extension','Pure Kraft Leg Extension','Pure Kraft Standing Leg Extension','Sygnum Leg Curl and Leg Extension Combo']},
+'라잉 레그 컬':{H:['Iso-Lateral Leg Curl','Select Leg Curl'],A:['M1 Lying Leg Curl','Forgex Lying Leg Curl'],G:['Sygnum Lying Leg Curl','Pure Kraft Lying Leg Curl']},
+'시티드 레그 컬':{H:['Select Seated Leg Curl'],A:['Reloaded Leg Extension/Seated Leg Curl'],G:['Sygnum Seated Leg Curl','Sygnum Leg Curl and Leg Extension Combo']},
+'스탠딩 레그 컬':{H:['Iso-Lateral Kneeling Leg Curl','MTS Kneeling Leg Curl'],A:['M1 Standing Leg Curl'],G:['Sygnum Standing Leg Curl','Pure Kraft Standing Leg Curl']},
+'힙 어덕션 머신':{H:['Select Hip Adduction'],A:['M1 Inner/Outer Thigh'],G:['Sygnum Adduction Machine','Sygnum Abduction and Adduction Combo']},
+'스탠딩 카프 레이즈':{H:['Select Standing Calf'],A:['M1 Standing Calf Raise','M1 Donkey Calf Raise'],G:['Sygnum Standing Calf Raise Machine','Sygnum Donkey Calf','Pure Kraft 55 Degrees Standing Calf Raise','Pure Kraft Donkey Calf']},
+'시티드 카프 레이즈':{H:['Plate Loaded Seated Calf Raise','Select Horizontal Calf'],A:['Reloaded Seated Calf Raise'],G:['Pure Kraft Seated Calf Raise','Sygnum Seated Calf Press']},
+'힙 쓰러스트 머신':{H:['Plate Loaded Glute Drive'],A:['Reloaded Glute Bridge'],G:['Pure Kraft Booty Booster','Pure Kraft Booty Booster Special','Sygnum Bootymizer']},
+'힙 어브덕션 머신':{H:['Select Hip Abduction'],A:['M1 Inner/Outer Thigh'],G:['Sygnum Abduction Machine','Sygnum Standing Abduction','Pure Kraft Standing Abduction','Pure Kraft Abduction 3D']},
+'글루트 킥백 머신':{H:['Select Hip and Glute'],A:['M1 Glute Isolator'],G:['Sygnum Kneeling Glutes Kick','Sygnum Gluteus Kick Radial','Pure Kraft Gluteus Kick Machine','Sygnum Innovation Glutes Machine']},
+'45도 하이퍼익스텐션':{H:['Glute Ham / Reverse Hyper'],A:['Alpha 45 Degree Back Extension','Reloaded Posterior Chain Developer']},
+'숄더 프레스 머신':{H:['Iso-Lateral Shoulder Press','Select Shoulder Press','MTS Iso-Lateral Shoulder Press'],A:['Reloaded Iso Conv Shoulder Press','Reloaded Viking Press','Forgex Shoulder Press','Reloaded Linear Smith Shoulder Press'],G:['Pure Kraft Shoulder Press Dual','Pure Kraft-Strong Shoulder Press Dual','Pure Kraft Viking Press Dual','Sygnum Shoulder Press','Sygnum Dual Shoulder Press']},
+'스미스머신 숄더 프레스':{A:['Alpha Smith Machine','Reloaded Linear Smith Shoulder Press']},
+'레터럴 레이즈 머신':{H:['Plate Loaded Lateral Raise','Select Lateral Raise'],A:['M1 Standing Lateral Raise'],G:['Pure Kraft Shoulder Lateral Raise Dual','Pure Kraft Standing Lateral Raise Dual','Sygnum Shoulder Lateral Raise with Grips','Sygnum Standing Shoulder Lateral Raise']},
+'리버스 펙덱':{H:['Select Pectoral Fly/Rear Deltoid'],A:['M1 Pec Fly/Rear Delt'],G:['Sygnum Butterfly Reverse','Pure Kraft Butterfly Reverse Dual','Sygnum Butterfly and Butterfly Reverse Combo']},
+'슈러그 머신':{H:['Seated / Standing Shrug']},
+'암 컬 머신':{H:['Plate Loaded Seated Biceps','Select Biceps Curl','MTS Iso-Lateral Biceps Curl'],A:['M1 Bicep Curl','Forgex Seated Iso Bicep Curl'],G:['Sygnum Biceps Machine','Sygnum Horizontal Biceps','Pure Kraft Biceps Curl','Pure Kraft Biceps Curl Dual','Pure Kraft Biceps Overhead Dual']},
+'트라이셉스 익스텐션 머신':{H:['Select Triceps Extension','MTS Iso-Lateral Triceps Extension'],A:['M1 Overhead Tricep Extension','Forgex Seated Tricep Extension','Reloaded Tricep Kickback/Dip'],G:['Sygnum Triceps Extension','Sygnum Triceps Overhead','Pure Kraft Triceps Extension','Pure Kraft Overhead Triceps Dual']},
+'시티드 딥스 머신':{H:['Plate Loaded Seated Dip'],A:['Reloaded Tricep Kickback/Dip'],G:['Sygnum Dip Machine','Pure Kraft Triceps Dip Dual']},
+'복근 크런치 머신':{H:['Abdominal / Oblique Crunch','Select Abdominal Crunch','MTS Abdominal Crunch'],G:['Sygnum Abdominal Crunch','Sygnum Crunch Machine','Sygnum Abdominal Machine','Sygnum Lying Abdominal Machine','Pure Kraft Abdominal Crunch','Pure Kraft Lying Abdominal']},
+'로터리 토르소 머신':{G:['Sygnum Rotary Machine','Pure Kraft Rotating Abdominal Crunch']},
+};
+/* 같은 동작의 다른 이름 → 위 목록 공유 */
+const MC_ALIAS={'해머 스트렝스 체스트 프레스':'체스트 프레스 머신','해머 스트렝스 인클라인 프레스':'인클라인 체스트 프레스 머신','해머 스트렝스 디클라인 프레스':'디클라인 체스트 프레스 머신',
+ '클로즈그립 랫풀다운':'랫풀다운','비하인드 넥 랫풀다운':'랫풀다운','해머 스트렝스 풀다운':'랫풀다운','해머 스트렝스 로우':'체스트 서포티드 로우 머신',
+ '해머 스트렝스 숄더 프레스':'숄더 프레스 머신','프리처 컬 머신':'암 컬 머신','레그프레스 카프 레이즈':'레그프레스','스미스머신 인클라인 프레스':'스미스머신 벤치프레스'};
+const mcKey=n=>MC_ALIAS[n]||n;
+const MACHINE_SET=new Set(Object.values(LIB).flatMap(g=>g['머신']||[]).filter(n=>!/러닝머신|로잉머신|실내 사이클|천국의 계단|일립티컬|인클라인 걷기/.test(n)));
+const isMachine=n=>MACHINE_SET.has(n)||!!MC[mcKey(n)];
+const mcLabel=mc=>mc?`${MCBN[mc.b]||mc.b} · ${mc.m}`:'';
+const sameMc=(a,b)=>!!a&&!!b&&a.b===b.b&&a.m===b.m;
+
 /* 프로 선수 스타일 루틴 (공개된 인터뷰·영상 등을 참고해 재구성한 예시) */
 const PRO=[
 {part:'가슴',name:'아놀드 스타일 가슴',who:'아놀드 슈워제네거',desc:'황금기 고볼륨. 무거운 프레스 후 플라이·풀오버로 흉곽까지 늘려줘요.',days:[{ex:[['벤치프레스',5,10],['인클라인 벤치프레스',5,10],['덤벨 플라이',5,10],['딥스',5,12],['덤벨 풀오버',5,12]]}]},
@@ -742,10 +818,32 @@ V.workout=()=>{
 async function startSession(id){
  if(S.active&&!await ask('진행 중인 운동이 있어요\n새로 시작하면 지금 기록은 사라져요.',{ok:'새로 시작',danger:true}))return;
  const r=S.routines.find(x=>x.id===id);
- S.active={name:r?r.name:'자유 운동',rid:id||null,start:Date.now(),ex:r?r.ex.map(e=>({name:e.name,sets:Array.from({length:e.sets},()=>({w:e.w,r:e.r,done:false}))})):[]};
+ S.active={name:r?r.name:'자유 운동',rid:id||null,start:Date.now(),ex:r?r.ex.map(e=>({name:e.name,mc:mcDefault(e.name),sets:Array.from({length:e.sets},()=>({w:e.w,r:e.r,done:false}))})):[]};
  save();go('workout')}
-function lastSets(name){for(let i=S.logs.length-1;i>=0;i--){const e=S.logs[i].ex.find(x=>x.name===name);if(e)return {date:S.logs[i].date,sets:e.sets}}return null}
-function prevText(name){const p=lastSets(name);if(!p)return '이전 기록 없음';return `지난번(${p.date.slice(5).replace('-','/')}): `+p.sets.map(s=>`${s.w}×${s.r}`).join(', ')}
+/* 지난번 기록: 머신을 골랐으면 같은 머신 기록을 우선 (회사마다 무게 감이 달라서), only=true면 같은 머신만 */
+function lastSets(name,mc,only){let any=null;for(let i=S.logs.length-1;i>=0;i--){const e=S.logs[i].ex.find(x=>x.name===name&&(!mc||sameMc(x.mc,mc)));if(e)return {date:S.logs[i].date,sets:e.sets,mc:e.mc,same:!!mc};if(!any&&mc&&!only){const x=S.logs[i].ex.find(x=>x.name===name);if(x)any={date:S.logs[i].date,sets:x.sets,mc:x.mc}}}return only?null:any}
+function prevText(name,mc){const p=lastSets(name,mc);if(!p)return mc?'이 머신 기록 없음':'이전 기록 없음';
+ return `지난번${p.same?' 같은 머신':''}(${p.date.slice(5).replace('-','/')}): `+p.sets.map(s=>`${s.w}×${s.r}`).join(', ')+(mc&&!p.same?(p.mc?` · ${mcLabel(p.mc)}`:' · 머신 미선택'):'')}
+const mcDefault=n=>isMachine(n)&&S.mlast&&S.mlast[n]?{...S.mlast[n]}:undefined;
+/* 머신 고르기 창 */
+let mcEi=0,mcB='H';
+function pickMc(ei){mcEi=ei;const e=S.active.ex[ei];mcB=(e.mc&&e.mc.b)||S.mbrand||'H';mcModal()}
+function mcModal(){const e=S.active.ex[mcEi],k=mcKey(e.name),base=(MC[k]||{})[mcB]||[],mine=((S.myMc||{})[k]||{})[mcB]||[];
+ const row=(m,my)=>`<button class="mci ${e.mc&&e.mc.b===mcB&&e.mc.m===m?'on':''}" onclick="setMc('${mcB}',decodeURIComponent('${encodeURIComponent(m)}'))"><span>${esc(m)}</span>${my?'<small>내가 추가</small>':''}${lastSets(e.name,{b:mcB,m},true)?'<small>기록 있음</small>':''}</button>`;
+ openModal(`<div class="row between"><h3>머신 선택</h3><button class="x" onclick="closeModal()">✕</button></div>
+ <div class="sub" style="margin:-4px 0 12px">${esc(e.name)}</div>
+ <div class="mcbr">${MCB.map(([b,l])=>`<button class="${b===mcB?'on':''}" onclick="mcB='${b}';mcModal()">${l}</button>`).join('')}</div>
+ <div class="mcl">${base.map(m=>row(m)).join('')}${mine.map(m=>row(m,1)).join('')}
+ ${!base.length&&!mine.length?`<div class="sub" style="padding:14px 4px;line-height:1.6">${mcB==='K'?'국산 머신은 헬스장마다 회사·모델이 달라서 직접 추가해요.<br>예: 디랙스 체스트 프레스':'이 동작에 맞는 '+MCBN[mcB]+' 머신이 목록에 없어요.<br>다른 모델을 쓰면 직접 추가해요.'}</div>`:''}</div>
+ <div class="row" style="gap:8px;margin-top:10px"><input id="mcin" placeholder="${mcB==='K'?'회사·모델명 (예: 디랙스 체스트 프레스)':'모델명 직접 추가'}" style="flex:1"><button class="btn sm" onclick="addMyMc()">추가</button></div>
+ ${e.mc?`<button class="btn ghost" style="margin-top:10px" onclick="setMc()">머신 선택 안 함</button>`:''}`)}
+function setMc(b,m){const e=S.active.ex[mcEi];if(!b){delete e.mc;save();closeModal();render();return}
+ e.mc={b,m};S.mlast=S.mlast||{};S.mlast[e.name]={b,m};S.mbrand=b;
+ /* 아직 한 세트도 안 했으면 이 머신의 지난 무게로 채움 */
+ const p=lastSets(e.name,e.mc,true);if(p&&!e.sets.some(s=>s.done))e.sets=p.sets.map(s=>({w:s.w,r:s.r,done:false}));
+ save();closeModal();render()}
+function addMyMc(){const v=($('#mcin').value||'').trim().slice(0,60);if(!v)return;const e=S.active.ex[mcEi],k=mcKey(e.name);
+ S.myMc=S.myMc||{};const o=S.myMc[k]=S.myMc[k]||{},l=o[mcB]=o[mcB]||[];if(!l.includes(v))l.push(v);setMc(mcB,v)}
 function sessionView(){const a=S.active,all=a.ex.flatMap(e=>e.sets),dn=all.filter(s=>s.done),pct=all.length?dn.length/all.length:0;
  const v=dn.reduce((x,s)=>x+s.w*s.r,0);let nx=null;a.ex.some((e,ei)=>{const si=e.sets.findIndex(s=>!s.done);if(si>=0){nx=[ei,si];return true}});
  return `<div class="card shero"><div class="row between"><div style="min-width:0"><div class="sub" style="letter-spacing:.06em;font-size:11px"><span class="live"></span>IN PROGRESS</div><div class="sname">${esc(a.name)}</div></div>
@@ -756,13 +854,14 @@ function sessionView(){const a=S.active,all=a.ex.flatMap(e=>e.sets),dn=all.filte
   <button class="btn sfin" onclick="finishSession()">운동 완료</button></div>
  ${a.ex.map((e,ei)=>{const d=e.sets.filter(s=>s.done).length,full=e.sets.length&&d===e.sets.length;return `<div class="card excard ${full?'full':''}">
   <div class="row between"><div class="row" style="gap:10px;min-width:0"><span class="exn">${full?'✓':ei+1}</span><b style="font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.name)}</b></div><div class="row" style="gap:6px"><span class="exc">${d}/${e.sets.length}</span><button class="x" onclick="delEx(${ei})" aria-label="종목 삭제">✕</button></div></div>
+  ${isMachine(e.name)?`<button class="mcb ${e.mc?'on':''}" onclick="pickMc(${ei})">${e.mc?`<b>${esc(MCBN[e.mc.b]||e.mc.b)}</b> ${esc(e.mc.m)}`:'🏷 어떤 머신? 회사·모델 선택'}<span>${ico('r')}</span></button>`:''}
   ${formThumb(e.name,ei)}
-  <div class="prev">${esc(prevText(e.name))}</div>
+  <div class="prev">${esc(prevText(e.name,e.mc))}</div>
   <div class="sethead"><span>세트</span><span>kg</span><span>회</span><span></span></div>
   ${e.sets.map((s,si)=>`<div class="set ${s.done?'done':''} ${nx&&nx[0]===ei&&nx[1]===si?'next':''}"><span class="sn">${si+1}</span><input type="number" inputmode="decimal" value="${s.w}" onchange="setVal(${ei},${si},'w',this.value)"><input type="number" inputmode="numeric" value="${s.r}" onchange="setVal(${ei},${si},'r',this.value)"><button class="chk" onclick="toggleSet(${ei},${si})" aria-label="${si+1}세트 완료">✓</button></div>`).join('')}
   <div class="row" style="margin-top:8px;gap:8px"><button class="sbtn" onclick="addSet(${ei})">＋ 세트</button><button class="sbtn" onclick="rmSet(${ei})">− 세트</button></div></div>`}).join('')}
  <button class="btn ghost" onclick="pickExercise(addSessionEx)">＋ 종목 추가</button>`}
-function addSessionEx(n){const p=lastSets(n);S.active.ex.push({name:n,sets:p?p.sets.map(s=>({w:s.w,r:s.r,done:false})):[{w:0,r:10,done:false}]});save();render()}
+function addSessionEx(n){const mc=mcDefault(n),p=lastSets(n,mc);S.active.ex.push({name:n,mc,sets:p?p.sets.map(s=>({w:s.w,r:s.r,done:false})):[{w:0,r:10,done:false}]});save();render()}
 function setVal(ei,si,k,v){S.active.ex[ei].sets[si][k]=num(v);save()}
 function toggleSet(ei,si){const s=S.active.ex[ei].sets[si];s.done=!s.done;save();render();if(s.done)restStart()}
 function addSet(ei){const ss=S.active.ex[ei].sets,l=ss[ss.length-1]||{w:0,r:10};ss.push({w:l.w,r:l.r,done:false});save();render()}
@@ -771,7 +870,7 @@ async function delEx(ei){if(await ask(`${S.active.ex[ei].name}\n이 종목을 �
 async function cancelSession(){if(await ask('운동을 취소할까요?\n기록을 저장하지 않고 종료해요.',{ok:'종료',no:'계속하기',danger:true})){S.active=null;restStop();save();render()}}
 let finishing=false;
 async function finishSession(){if(finishing)return;
- const a=S.active,ex=a.ex.map(e=>({name:e.name,sets:e.sets.filter(s=>s.done).map(s=>({w:s.w,r:s.r}))})).filter(e=>e.sets.length);
+ const a=S.active,ex=a.ex.map(e=>({name:e.name,...(e.mc?{mc:e.mc}:{}),sets:e.sets.filter(s=>s.done).map(s=>({w:s.w,r:s.r}))})).filter(e=>e.sets.length);
  if(!ex.length){alert('완료(✓) 체크한 세트가 없어요\n세트를 마칠 때마다 ✓를 눌러 주세요.');return}
  const log={id:uid(),date:today(),name:a.name,min:Math.max(1,Math.round((Date.now()-a.start)/60000)),ex};
  const r=S.routines.find(x=>x.id===a.rid);
@@ -977,7 +1076,7 @@ V.stats=()=>{
   <div class="mstat"><div><b>${ml.length}<span>회</span></b>운동</div><div><b>${mVol>=1000?(mVol/1000).toFixed(1):Math.round(mVol)}<span>${mVol>=1000?'t':'kg'}</span></b>총 볼륨</div><div><b>${mDiet.length}<span>일</span></b>식단 기록</div><div><b>${mKcal.toLocaleString()}</b>평균 kcal</div></div></div>
  <div class="dayh"><span class="${dayCls(selDay)}">${kdate(selDay)}</span>${HOLI[selDay]?`<em>${HOLI[selDay]}</em>`:''}${selDay===t?'<em class="td">오늘</em>':''}</div>
  ${sl.length?sl.map(l=>`<div class="card logc"><div class="row between" style="align-items:flex-start"><div style="min-width:0"><div class="rmeta">${l.min}분 · ${l.ex.length}종목 · ${Math.round(vol(l)).toLocaleString()}kg</div><b style="font-size:17px">${esc(l.name)}</b></div><button class="redit" onclick="delLog('${l.id}')" aria-label="기록 삭제">🗑</button></div>
-  <div class="logex">${l.ex.map((e,i)=>`<div><div class="row" style="gap:8px"><span class="rn">${i+1}</span><span style="font-size:14px;font-weight:500">${esc(e.name)}</span></div><div class="lsets">${e.sets.map(s=>`<span>${s.w}<small>kg</small> × ${s.r}</span>`).join('')}</div></div>`).join('')}</div></div>`).join(''):`<div class="card empty" style="padding:18px">이 날은 운동 기록이 없어요</div>`}
+  <div class="logex">${l.ex.map((e,i)=>`<div><div class="row" style="gap:8px"><span class="rn">${i+1}</span><span style="font-size:14px;font-weight:500">${esc(e.name)}</span></div>${e.mc?`<div class="lmc">${esc(mcLabel(e.mc))}</div>`:''}<div class="lsets">${e.sets.map(s=>`<span>${s.w}<small>kg</small> × ${s.r}</span>`).join('')}</div></div>`).join('')}</div></div>`).join(''):`<div class="card empty" style="padding:18px">이 날은 운동 기록이 없어요</div>`}
  <div class="grid2 dcards">
   <div class="card"><div class="sub">🍽️ 섭취</div><div class="big">${Math.round(ss.kcal).toLocaleString()}<small>kcal</small></div><div class="kbar"><i style="width:${kp*100}%;${ss.kcal>g.kcal?'background:var(--red)':''}"></i></div><div class="fm" style="margin-top:8px"><span><i style="background:var(--c)"></i>${r1(ss.c)}</span><span><i style="background:var(--p)"></i>${r1(ss.p)}</span><span><i style="background:var(--f)"></i>${r1(ss.f)}</span></div></div>
   <div class="card"><div class="sub">⚖️ 체중</div><div class="big">${w??'—'}<small>${w!=null?'kg':''}</small></div>${w!=null&&pw?`<div class="sub" style="font-size:12px;color:${w-pw[1]<=0?'var(--ok)':'var(--red)'}">${trend(w-pw[1])} ${r1(Math.abs(w-pw[1]))}kg · 이전 기록 대비</div>`:'<div class="sub" style="font-size:12px">아래에 입력해 주세요</div>'}
