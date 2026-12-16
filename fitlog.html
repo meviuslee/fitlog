@@ -488,7 +488,7 @@ const EQS=['전체','바벨','덤벨','머신','케이블','맨몸','기타'];
    H = Hammer Strength: lifefitness.com Hammer Strength Plate Loaded · Select · MTS 카탈로그
    A = Arsenal Strength: 공식 판매처 Performaxx(performaxx.com.au) Arsenal Strength 전체 84개 목록 (Reloaded · M1 · Forgex · Alpha)
    G = gym80: gym80.de Plate Loaded(Pure Kraft) 66개 · Weight Stack(Sygnum) 91개 목록
-   K = 국산: 헬스장마다 회사·모델이 달라서 사용자가 직접 추가 (S.myMc) */
+   K = 국산: 디랙스(DRAX, 아래 MC_K) + 그 밖의 회사는 사용자가 직접 추가 (S.myMc) */
 const MCB=[['K','국산'],['H','해머스트렝스'],['A','아스널'],['G','짐80']];
 const MCBN={K:'국산',H:'Hammer Strength',A:'Arsenal',G:'gym80'};
 const MC={
@@ -541,6 +541,33 @@ const MC={
 '복근 크런치 머신':{H:['Abdominal / Oblique Crunch','Select Abdominal Crunch','MTS Abdominal Crunch'],G:['Sygnum Abdominal Crunch','Sygnum Crunch Machine','Sygnum Abdominal Machine','Sygnum Lying Abdominal Machine','Pure Kraft Abdominal Crunch','Pure Kraft Lying Abdominal']},
 '로터리 토르소 머신':{G:['Sygnum Rotary Machine','Pure Kraft Rotating Abdominal Crunch']},
 };
+/* 국산: 디랙스(DRAX) — 다나와 상품 목록의 제품명·모델 코드 그대로 (2026-12 조사). 다른 국산 회사는 직접 추가 */
+const MC_K={
+'체스트 프레스 머신':['디랙스 체스트프레스 TWMA-301','디랙스 멀티프레스 TWMA-315'],
+'인클라인 체스트 프레스 머신':['디랙스 인클라인 체스트프레스 TWMA-312','디랙스 멀티프레스 TWMA-315'],
+'펙덱 플라이':['디랙스 팩덱플라이 TWMA-310','디랙스 버터플라이 TWMA-306'],
+'딥스 머신':['디랙스 어시스트 친딥 TWMA-308','디랙스 시티드딥 TWMA-313'],
+'시티드 딥스 머신':['디랙스 시티드딥 TWMA-313'],
+'어시스트 풀업 머신':['디랙스 어시스트 친딥 TWMA-308','디랙스 치닝머신 TWMA-308-1'],
+'랫풀다운':['디랙스 랫풀다운 하이풀리 TWMA-305','디랙스 랫풀롱풀 TWMA-331'],
+'시티드 로우 머신':['디랙스 시티드로우 TWMA-311','디랙스 롱풀 TWMA-303','디랙스 랫풀롱풀 TWMA-331'],
+'체스트 서포티드 티바 로우':['디랙스 T바로우 TWF-214'],
+'백 익스텐션 머신':['디랙스 백익스텐션 TWMA-202','디랙스 업도미널백익스텐션 듀얼 TWMA-231'],
+'45도 하이퍼익스텐션':['디랙스 백익스텐션 로만체어 TWF-213'],
+'레그프레스':['디랙스 시티드 레그프레스 TWMA-101','디랙스 파워레그프레스 TWF-501'],
+'레그 익스텐션':['디랙스 레그익스텐션 TWMA-102','디랙스 레그익스텐션 레그컬 TWMA-131'],
+'시티드 레그 컬':['디랙스 레그컬 TWMA-103','디랙스 레그익스텐션 레그컬 TWMA-131'],
+'라잉 레그 컬':['디랙스 라잉레그컬 TWMA-103-1'],
+'힙 어덕션 머신':['디랙스 이너사이 TWMA-104','디랙스 이너아웃싸이 TWMA-109'],
+'힙 어브덕션 머신':['디랙스 아웃사이 TWMA-107','디랙스 이너아웃싸이 TWMA-109'],
+'글루트 킥백 머신':['디랙스 토탈힙 TWMA-105'],
+'스탠딩 카프 레이즈':['디랙스 스쿼트&카프 TWMA-108'],
+'숄더 프레스 머신':['디랙스 숄더프레스 TWMA-302'],
+'암 컬 머신':['디랙스 바이셉 컬 TWMA-309'],
+'복근 크런치 머신':['디랙스 업도미널 TWMA-201','디랙스 업도미널백익스텐션 듀얼 TWMA-231'],
+'로터리 토르소 머신':['디랙스 로타리토르소 TWMA-204'],
+};
+Object.entries(MC_K).forEach(([k,v])=>{(MC[k]=MC[k]||{}).K=v});
 /* 같은 동작의 다른 이름 → 위 목록 공유 */
 const MC_ALIAS={'해머 스트렝스 체스트 프레스':'체스트 프레스 머신','해머 스트렝스 인클라인 프레스':'인클라인 체스트 프레스 머신','해머 스트렝스 디클라인 프레스':'디클라인 체스트 프레스 머신',
  '클로즈그립 랫풀다운':'랫풀다운','비하인드 넥 랫풀다운':'랫풀다운','해머 스트렝스 풀다운':'랫풀다운','해머 스트렝스 로우':'체스트 서포티드 로우 머신',
@@ -834,8 +861,8 @@ function mcModal(){const e=S.active.ex[mcEi],k=mcKey(e.name),base=(MC[k]||{})[mc
  <div class="sub" style="margin:-4px 0 12px">${esc(e.name)}</div>
  <div class="mcbr">${MCB.map(([b,l])=>`<button class="${b===mcB?'on':''}" onclick="mcB='${b}';mcModal()">${l}</button>`).join('')}</div>
  <div class="mcl">${base.map(m=>row(m)).join('')}${mine.map(m=>row(m,1)).join('')}
- ${!base.length&&!mine.length?`<div class="sub" style="padding:14px 4px;line-height:1.6">${mcB==='K'?'국산 머신은 헬스장마다 회사·모델이 달라서 직접 추가해요.<br>예: 디랙스 체스트 프레스':'이 동작에 맞는 '+MCBN[mcB]+' 머신이 목록에 없어요.<br>다른 모델을 쓰면 직접 추가해요.'}</div>`:''}</div>
- <div class="row" style="gap:8px;margin-top:10px"><input id="mcin" placeholder="${mcB==='K'?'회사·모델명 (예: 디랙스 체스트 프레스)':'모델명 직접 추가'}" style="flex:1"><button class="btn sm" onclick="addMyMc()">추가</button></div>
+ ${!base.length&&!mine.length?`<div class="sub" style="padding:14px 4px;line-height:1.6">${mcB==='K'?'이 동작에 맞는 디랙스 머신이 목록에 없어요.<br>다른 국산 회사 머신은 직접 추가해요.':'이 동작에 맞는 '+MCBN[mcB]+' 머신이 목록에 없어요.<br>다른 모델을 쓰면 직접 추가해요.'}</div>`:''}</div>
+ <div class="row" style="gap:8px;margin-top:10px"><input id="mcin" placeholder="${mcB==='K'?'다른 국산 머신 직접 추가':'모델명 직접 추가'}" style="flex:1"><button class="btn sm" onclick="addMyMc()">추가</button></div>
  ${e.mc?`<button class="btn ghost" style="margin-top:10px" onclick="setMc()">머신 선택 안 함</button>`:''}`)}
 function setMc(b,m){const e=S.active.ex[mcEi];if(!b){delete e.mc;save();closeModal();render();return}
  e.mc={b,m};S.mlast=S.mlast||{};S.mlast[e.name]={b,m};S.mbrand=b;
@@ -854,7 +881,7 @@ function sessionView(){const a=S.active,all=a.ex.flatMap(e=>e.sets),dn=all.filte
   <button class="btn sfin" onclick="finishSession()">운동 완료</button></div>
  ${a.ex.map((e,ei)=>{const d=e.sets.filter(s=>s.done).length,full=e.sets.length&&d===e.sets.length;return `<div class="card excard ${full?'full':''}">
   <div class="row between"><div class="row" style="gap:10px;min-width:0"><span class="exn">${full?'✓':ei+1}</span><b style="font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.name)}</b></div><div class="row" style="gap:6px"><span class="exc">${d}/${e.sets.length}</span><button class="x" onclick="delEx(${ei})" aria-label="종목 삭제">✕</button></div></div>
-  ${isMachine(e.name)?`<button class="mcb ${e.mc?'on':''}" onclick="pickMc(${ei})">${e.mc?`<b>${esc(MCBN[e.mc.b]||e.mc.b)}</b> ${esc(e.mc.m)}`:'🏷 어떤 머신? 회사·모델 선택'}<span>${ico('r')}</span></button>`:''}
+  ${isMachine(e.name)?`<button class="mcb ${e.mc?'on':''}" onclick="pickMc(${ei})">${e.mc?`<b>${esc(MCBN[e.mc.b]||e.mc.b)}</b> ${esc(e.mc.m)}`:'🏷 머신 선택'}<span>${ico('r')}</span></button>`:''}
   ${formThumb(e.name,ei)}
   <div class="prev">${esc(prevText(e.name,e.mc))}</div>
   <div class="sethead"><span>세트</span><span>kg</span><span>회</span><span></span></div>
