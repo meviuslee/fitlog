@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-192.png?v=3">
 <title>프로틴마왕 - 운동·식단 관리</title>
 <style>
-:root{--bg:#09090b;--card:#141417;--card2:#1e1e23;--line:#2a2a30;--txt:#f4f1ea;--sub:#8f8a80;--acc:#d6b47c;--acc2:#b08d57;--gold:linear-gradient(135deg,#ecd3a0 0%,#d6b47c 45%,#a9844f 100%);--ink:#1b1408;--ok:#3ccf8e;--red:#e5534b;--c:#7fa8d8;--p:#e591ad;--f:#e6c06a}
+:root{--bg:#09090b;--card:#141417;--card2:#1e1e23;--line:#2a2a30;--txt:#f4f1ea;--sub:#aaa497;--acc:#d6b47c;--acc2:#b08d57;--gold:linear-gradient(135deg,#ecd3a0 0%,#d6b47c 45%,#a9844f 100%);--ink:#1b1408;--ok:#3ccf8e;--red:#e5534b;--c:#7fa8d8;--p:#e591ad;--f:#e6c06a}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{background:radial-gradient(120% 60% at 50% -10%,#1c1812 0%,var(--bg) 55%) fixed,var(--bg);color:var(--txt);font-family:"Pretendard Variable","Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:15px;letter-spacing:-.01em;max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:96px;-webkit-font-smoothing:antialiased}
 header{position:sticky;top:0;background:#09090bd9;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:calc(18px + env(safe-area-inset-top)) 20px 12px;z-index:5;display:flex;justify-content:space-between;align-items:flex-end}
@@ -206,10 +206,10 @@ nav button.on::before{content:"";position:absolute;top:-9px;width:22px;height:2p
 .fi:last-child{border-bottom:0;padding-bottom:2px}
 .fi .fn{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fi .fn em{font-style:normal;margin-right:4px}
-.fi .fm{display:flex;gap:10px;margin-top:4px;font-size:11px;color:var(--sub);font-variant-numeric:tabular-nums}
+.fi .fm{display:flex;gap:10px;margin-top:5px;font-size:12px;color:#d2ccc1;font-variant-numeric:tabular-nums}
 .fi .fm span{display:flex;align-items:center;gap:4px}.fi .fm i{width:5px;height:5px;border-radius:3px}
 .fi .fk{font-size:15px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.fi .fk span{font-size:10px;color:var(--sub);font-weight:400;margin-left:2px}
+.fi .fk span{font-size:11px;color:var(--sub);font-weight:400;margin-left:2px}
 .fi .x{font-size:12px;opacity:.6}
 .drops{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
 .drops span{width:28px;height:34px;cursor:pointer;background:#ffffff0d;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 30'%3E%3Cpath d='M12 1C12 1 2 13 2 19a10 10 0 0 0 20 0C22 13 12 1 12 1z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 30'%3E%3Cpath d='M12 1C12 1 2 13 2 19a10 10 0 0 0 20 0C22 13 12 1 12 1z'/%3E%3C/svg%3E") center/contain no-repeat;transition:background .25s,transform .15s}
@@ -294,7 +294,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .fin{flex:1;min-width:0}.fin b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fin .sub{font-size:11px;margin-top:3px;display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden}
 .fin .sub.fsub2{margin-top:2px}
-.mline{display:inline-flex;gap:8px;font-variant-numeric:tabular-nums;color:#b9b3a8}
+.mline{display:inline-flex;gap:8px;font-variant-numeric:tabular-nums;color:#d2ccc1}
 .mline span{display:inline-flex;align-items:baseline;gap:2px}
 .mline em{font-style:normal;font-weight:700;font-size:10px;padding:0 4px;border-radius:4px;background:#ffffff0a;line-height:15px}
 .fkc{text-align:right;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.fkc small{display:block;font-size:10px;color:var(--sub);font-weight:400}
@@ -859,7 +859,7 @@ function saveRoutine(){if(!editR.name.trim()){alert('루틴 이름을 입력해 
 async function delRoutine(){if(await ask(`${editR.name||'루틴'}\n이 루틴을 삭제할까요?`,{ok:'삭제',danger:true})){S.routines=S.routines.filter(x=>x.id!==editR.id);save();closeModal();render()}}
 
 /* ---------- 식단 ---------- */
-const MEAL_IC={아침:'🌅',점심:'☀️',저녁:'🌙',간식:'🍪'};
+const MEAL_IC={아침:'🌤️',점심:'☀️',저녁:'🌙',간식:'🍪'};
 /* 큰 칼로리 링: 가운데에 남은(또는 초과) 칼로리 */
 function kcalRing(v,g){const p=Math.min(1,g?v/g:0),C=2*Math.PI*46,over=v>g,left=Math.round(Math.abs(g-v));
  return `<svg class="kring" viewBox="0 0 120 120"><defs><linearGradient id="kg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecd3a0"/><stop offset="1" stop-color="#a9844f"/></linearGradient></defs>
@@ -885,7 +885,7 @@ V.diet=()=>{
  ${MEALS.map(m=>{const it=d.meals[m],k=it.reduce((a,i)=>a+i.kcal*i.q,0);return `<div class="card meal">
   <div class="mh"><div class="mi">${MEAL_IC[m]||'🍽'}</div><div style="flex:1"><b>${m}</b><div class="sub">${it.length?`${it.length}개 · ${Math.round(k).toLocaleString()} kcal`:'아직 기록이 없어요'}</div></div><button class="plus" onclick="openFood('${m}')" aria-label="${m} 추가">＋</button></div>
   ${it.length?`<div class="mitems">${it.map((i,ii)=>`<div class="fi"><div style="min-width:0;flex:1"><div class="fn">${i.ai==='food'?'<em>📷</em>':i.ai==='label'?'<em>🏷</em>':''}${esc(i.name)}${i.q!==1?` <span class="sub">×${i.q}</span>`:''}</div>
-   <div class="fm"><span><i style="background:var(--c)"></i>${r1(i.c*i.q)}</span><span><i style="background:var(--p)"></i>${r1(i.p*i.q)}</span><span><i style="background:var(--f)"></i>${r1(i.f*i.q)}</span></div></div>
+   <div class="fm">${macroLine(i.c*i.q,i.p*i.q,i.f*i.q)}</div></div>
    <div class="fk">${Math.round(i.kcal*i.q)}<span>kcal</span></div><button class="x" onclick="delFood('${m}',${ii})" aria-label="삭제">✕</button></div>`).join('')}</div>`:''}</div>`}).join('')}
  <div class="card wcard"><div class="row between"><div class="row" style="gap:10px"><div class="mi" style="background:#7fa8d81a;box-shadow:inset 0 0 0 1px #7fa8d840">💧</div><div><b>물</b><div class="sub">${+(d.water*ml/1000).toFixed(2)}L / ${+(wGoal*ml/1000).toFixed(2)}L · 한 잔 ${ml}ml</div></div></div><b style="color:var(--c);font-size:18px">${d.water}<span class="sub">/${wGoal}잔</span></b></div>
   <div class="drops">${Array.from({length:Math.max(wGoal,d.water+1)},(_,i)=>`<span class="${i<d.water?'on':''}" onclick="setWater(${i<d.water?i:i+1})"></span>`).join('')}</div></div>
