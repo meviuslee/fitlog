@@ -113,6 +113,49 @@ nav button.on::before{content:"";position:absolute;top:-9px;width:22px;height:2p
 .water{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
 .water span{width:26px;height:32px;border-radius:4px 4px 8px 8px;background:var(--card2);cursor:pointer}
 .water span.on{background:var(--c)}
+/* 식단 화면 */
+.dstrip{display:flex;align-items:stretch;gap:4px;margin-bottom:12px}
+.dstrip .dnav{background:none;border:0;color:var(--sub);font-size:22px;padding:0 4px;cursor:pointer;font-family:inherit}
+.dstrip .dd{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 7px;border-radius:14px;background:#ffffff05;border:1px solid #ffffff0d;color:var(--txt);cursor:pointer;font-family:inherit}
+.dstrip .dd span{font-size:10px;color:var(--sub);letter-spacing:.04em}
+.dstrip .dd b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.dstrip .dd i{width:4px;height:4px;border-radius:2px;background:transparent}
+.dstrip .dd i.ok{background:var(--acc)}.dstrip .dd i.ov{background:var(--red)}
+.dstrip .dd.td b{color:var(--acc)}
+.dstrip .dd.on{background:var(--gold);border-color:transparent;box-shadow:0 6px 18px -8px #d6b47c99}
+.dstrip .dd.on b,.dstrip .dd.on span{color:var(--ink)}.dstrip .dd.on i.ok{background:var(--ink)}
+.dsum .kring{width:132px;height:132px;flex:none}
+.dsum .dstat{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px 8px}
+.dsum .dstat span{display:block;font-size:11px;color:var(--sub);letter-spacing:.03em;margin-bottom:2px}
+.dsum .dstat b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.dsum .dstat b.acc{color:var(--acc)}
+.mrings{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:16px;padding-top:14px;border-top:1px solid #ffffff0d}
+.mring{display:flex;align-items:center;gap:7px}
+.mring svg{width:42px;height:42px;flex:none}
+.mring .ml{font-size:11px;color:var(--sub);display:flex;align-items:center;gap:4px}
+.mring .ml i{width:6px;height:6px;border-radius:3px}
+.mring .mv{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}.mring .mv span{font-size:10px;color:var(--sub);font-weight:400}
+.meal{padding:14px 16px}
+.mh{display:flex;align-items:center;gap:12px}
+.mh b{font-size:16px}
+.mi{width:40px;height:40px;flex:none;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:19px;background:#d6b47c14;box-shadow:inset 0 0 0 1px #d6b47c30}
+.plus{width:36px;height:36px;flex:none;border-radius:50%;border:0;background:var(--gold);color:var(--ink);font-size:20px;font-weight:700;line-height:1;cursor:pointer;box-shadow:inset 0 1px 0 #ffffff59,0 6px 16px -6px #d6b47c99;transition:transform .12s}
+.plus:active{transform:scale(.92)}
+.mitems{margin-top:12px;border-top:1px solid #ffffff0d}
+.fi{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #ffffff08}
+.fi:last-child{border-bottom:0;padding-bottom:2px}
+.fi .fn{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fi .fn em{font-style:normal;margin-right:4px}
+.fi .fm{display:flex;gap:10px;margin-top:4px;font-size:11px;color:var(--sub);font-variant-numeric:tabular-nums}
+.fi .fm span{display:flex;align-items:center;gap:4px}.fi .fm i{width:5px;height:5px;border-radius:3px}
+.fi .fk{font-size:15px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fi .fk span{font-size:10px;color:var(--sub);font-weight:400;margin-left:2px}
+.fi .x{font-size:12px;opacity:.6}
+.drops{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.drops span{width:28px;height:34px;cursor:pointer;background:#ffffff0d;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 30'%3E%3Cpath d='M12 1C12 1 2 13 2 19a10 10 0 0 0 20 0C22 13 12 1 12 1z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 30'%3E%3Cpath d='M12 1C12 1 2 13 2 19a10 10 0 0 0 20 0C22 13 12 1 12 1z'/%3E%3C/svg%3E") center/contain no-repeat;transition:background .25s,transform .15s}
+.drops span.on{background:linear-gradient(180deg,#a9c8ee,#5f8fc9)}
+.drops span:active{transform:scale(.9)}
+.dplan{width:100%;display:flex;align-items:center;gap:12px;color:var(--txt);cursor:pointer;font-family:inherit;font-size:15px}
 /* 앱 안 팝업 (확인·안내·입력) */
 #dlg{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:28px;background:#000a;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:dFade .2s ease}
 #dlg.out{opacity:0;transition:opacity .16s}
@@ -542,17 +585,37 @@ function saveRoutine(){if(!editR.name.trim()){alert('루틴 이름을 입력해 
 async function delRoutine(){if(await ask(`${editR.name||'루틴'}\n이 루틴을 삭제할까요?`,{ok:'삭제',danger:true})){S.routines=S.routines.filter(x=>x.id!==editR.id);save();closeModal();render()}}
 
 /* ---------- 식단 ---------- */
+const MEAL_IC={아침:'🌅',점심:'☀️',저녁:'🌙',간식:'🍪'};
+/* 큰 칼로리 링: 가운데에 남은(또는 초과) 칼로리 */
+function kcalRing(v,g){const p=Math.min(1,g?v/g:0),C=2*Math.PI*46,over=v>g,left=Math.round(Math.abs(g-v));
+ return `<svg class="kring" viewBox="0 0 120 120"><defs><linearGradient id="kg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecd3a0"/><stop offset="1" stop-color="#a9844f"/></linearGradient></defs>
+ <circle cx="60" cy="60" r="46" fill="none" stroke="#ffffff0d" stroke-width="8"/>${p>0?`<circle cx="60" cy="60" r="46" fill="none" stroke="${over?'#e5534b':'url(#kg)'}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 60 60)"/>`:''}
+ <text x="60" y="54" text-anchor="middle" fill="${over?'#ff8a7a':'#f4f1ea'}" font-size="24" font-weight="700" letter-spacing="-1">${left.toLocaleString()}</text>
+ <text x="60" y="72" text-anchor="middle" fill="#8f8a80" font-size="10" letter-spacing=".5">${over?'kcal 초과':'kcal 남음'}</text></svg>`}
+/* 작은 영양소 링 */
+function macroRing(label,v,g,col){const p=Math.min(1,g?v/g:0),C=2*Math.PI*17;
+ return `<div class="mring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="17" fill="none" stroke="#ffffff0d" stroke-width="4"/>${p>0?`<circle cx="22" cy="22" r="17" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 22 22)"/>`:''}<text x="22" y="26" text-anchor="middle" fill="#f4f1ea" font-size="10" font-weight="700">${Math.round(p*100)}%</text></svg>
+ <div><div class="ml"><i style="background:${col}"></i>${label}</div><div class="mv">${Math.round(v)}<span>/${g}g</span></div></div></div>`}
 V.diet=()=>{
- const d=S.diet[dietDate]||{meals:{아침:[],점심:[],저녁:[],간식:[]},water:0},sum=sumDay(dietDate),left=S.goals.kcal-sum.kcal;
- return `<button class="btn line" style="margin-bottom:12px" onclick="openPlans()">📋 추천 식단 (다이어트 · 벌크업)</button>
- <div class="row between card" style="padding:10px 12px"><button class="btn ghost sm" onclick="dietDate=addDays(dietDate,-1);render()">◀</button><b>${dietDate===today()?'오늘 · ':''}${kdate(dietDate)}</b><button class="btn ghost sm" onclick="dietDate=addDays(dietDate,1);render()">▶</button></div>
- <div class="card"><div class="row" style="gap:16px">${ring(sum.kcal,S.goals.kcal)}<div style="flex:1">${macroBars(sum)}</div></div>
- <div class="sub" style="text-align:center;margin-top:6px">${left>=0?`목표까지 ${Math.round(left)}kcal 남았어요`:`목표보다 ${Math.round(-left)}kcal 초과했어요`}</div>
- ${(()=>{const a=act(dietDate);if(!a)return '';const burn=Math.round((a.kcal||0)+(a.exKcal||0));return `<div class="row between" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:14px"><span>⌚ 활동 소모 ${burn}kcal</span><span class="sub">섭취 − 활동 = <b style="color:var(--txt)">${Math.round(sum.kcal-burn)}kcal</b></span></div>`})()}</div>
- ${MEALS.map(m=>{const it=d.meals[m],k=it.reduce((a,i)=>a+i.kcal*i.q,0);return `<div class="card"><div class="row between"><b>${m}</b><div class="row"><span class="sub">${Math.round(k)}kcal</span><button class="btn sm" onclick="openFood('${m}')">+ 추가</button></div></div>
- ${it.map((i,ii)=>`<div class="mealitem"><div>${i.ai==='food'?'📷 ':i.ai==='label'?'🏷 ':''}${esc(i.name)} <span class="sub">×${i.q}</span><div class="sub">탄 ${r1(i.c*i.q)} · 단 ${r1(i.p*i.q)} · 지 ${r1(i.f*i.q)}</div></div><div class="row"><span>${Math.round(i.kcal*i.q)}</span><button class="x" onclick="delFood('${m}',${ii})">✕</button></div></div>`).join('')}</div>`}).join('')}
- <div class="card"><div class="row between"><b>💧 물</b><span class="sub">${d.water} / ${S.goals.water}잔</span></div>
- <div class="water">${Array.from({length:Math.max(S.goals.water,d.water+1)},(_,i)=>`<span class="${i<d.water?'on':''}" onclick="setWater(${i<d.water?i:i+1})"></span>`).join('')}</div></div>`};
+ const d=S.diet[dietDate]||{meals:{아침:[],점심:[],저녁:[],간식:[]},water:0},sum=sumDay(dietDate),g=S.goals,t=today();
+ const a=act(dietDate),burn=a?Math.round((a.kcal||0)+(a.exKcal||0)):0;
+ let strip='';for(let i=-3;i<=3;i++){const x=addDays(dietDate,i),w=new Date(x+'T00:00').getDay(),k=sumDay(x).kcal;
+  strip+=`<button class="dd ${x===dietDate?'on':''} ${x===t?'td':''}" onclick="dietDate='${x}';render()"><span class="${dayCls(x)}">${'일월화수목금토'[w]}</span><b>${+x.slice(8)}</b><i class="${k>0?(k>g.kcal?'ov':'ok'):''}"></i></button>`}
+ const ml=250,wGoal=g.water;
+ return `<div class="dstrip"><button class="dnav" onclick="dietDate=addDays(dietDate,-7);render()">‹</button>${strip}<button class="dnav" onclick="dietDate=addDays(dietDate,7);render()">›</button></div>
+ ${dietDate!==t?`<div style="text-align:center;margin:-4px 0 10px"><button class="chip" onclick="dietDate=today();render()">오늘로 돌아가기</button></div>`:''}
+ <div class="card dsum">
+  <div class="row" style="gap:14px;align-items:center">${kcalRing(sum.kcal,g.kcal)}
+   <div class="dstat"><div><span>섭취</span><b>${Math.round(sum.kcal).toLocaleString()}</b></div><div><span>목표</span><b>${g.kcal.toLocaleString()}</b></div>${a?`<div><span>활동 소모</span><b>${burn.toLocaleString()}</b></div><div><span>순 섭취</span><b class="acc">${Math.round(sum.kcal-burn).toLocaleString()}</b></div>`:''}</div></div>
+  <div class="mrings">${macroRing('탄수',sum.c,g.c,'var(--c)')}${macroRing('단백',sum.p,g.p,'var(--p)')}${macroRing('지방',sum.f,g.f,'var(--f)')}</div></div>
+ ${MEALS.map(m=>{const it=d.meals[m],k=it.reduce((a,i)=>a+i.kcal*i.q,0);return `<div class="card meal">
+  <div class="mh"><div class="mi">${MEAL_IC[m]||'🍽'}</div><div style="flex:1"><b>${m}</b><div class="sub">${it.length?`${it.length}개 · ${Math.round(k).toLocaleString()} kcal`:'아직 기록이 없어요'}</div></div><button class="plus" onclick="openFood('${m}')" aria-label="${m} 추가">＋</button></div>
+  ${it.length?`<div class="mitems">${it.map((i,ii)=>`<div class="fi"><div style="min-width:0;flex:1"><div class="fn">${i.ai==='food'?'<em>📷</em>':i.ai==='label'?'<em>🏷</em>':''}${esc(i.name)}${i.q!==1?` <span class="sub">×${i.q}</span>`:''}</div>
+   <div class="fm"><span><i style="background:var(--c)"></i>${r1(i.c*i.q)}</span><span><i style="background:var(--p)"></i>${r1(i.p*i.q)}</span><span><i style="background:var(--f)"></i>${r1(i.f*i.q)}</span></div></div>
+   <div class="fk">${Math.round(i.kcal*i.q)}<span>kcal</span></div><button class="x" onclick="delFood('${m}',${ii})" aria-label="삭제">✕</button></div>`).join('')}</div>`:''}</div>`}).join('')}
+ <div class="card wcard"><div class="row between"><div class="row" style="gap:10px"><div class="mi" style="background:#7fa8d81a;box-shadow:inset 0 0 0 1px #7fa8d840">💧</div><div><b>물</b><div class="sub">${+(d.water*ml/1000).toFixed(2)}L / ${+(wGoal*ml/1000).toFixed(2)}L · 한 잔 ${ml}ml</div></div></div><b style="color:var(--c);font-size:18px">${d.water}<span class="sub">/${wGoal}잔</span></b></div>
+  <div class="drops">${Array.from({length:Math.max(wGoal,d.water+1)},(_,i)=>`<span class="${i<d.water?'on':''}" onclick="setWater(${i<d.water?i:i+1})"></span>`).join('')}</div></div>
+ <button class="card dplan" onclick="openPlans()"><div class="mi">📋</div><div style="flex:1;text-align:left"><b>추천 식단</b><div class="sub">다이어트 · 벌크업 식단을 한 번에 넣기</div></div><span style="color:var(--acc);font-size:20px">›</span></button>`};
 function setWater(n){day(dietDate).water=n;save();render()}
 function delFood(m,i){day(dietDate).meals[m].splice(i,1);save();render()}
 function openFood(m){foodMeal=m;openModal(`<div class="row between"><h3>${m} 추가</h3><button class="x" onclick="closeModal()">✕</button></div>
