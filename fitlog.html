@@ -216,6 +216,37 @@ nav button.on::before{content:"";position:absolute;top:-9px;width:22px;height:2p
 .drops span.on{background:linear-gradient(180deg,#a9c8ee,#5f8fc9)}
 .drops span:active{transform:scale(.9)}
 .dplan{width:100%;display:flex;align-items:center;gap:12px;color:var(--txt);cursor:pointer;font-family:inherit;font-size:15px}
+/* 공통 화살표 아이콘 */
+.ic{width:1em;height:1em;flex:none;display:inline-block;vertical-align:-.14em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.ic.tr{width:.85em;height:.85em;stroke-width:3;vertical-align:-.08em}
+.cnav,.dnav,.rmv,.rgo,.hgo,.sechd span,.srow em,.dplan>span,.redit{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.cnav .ic,.dnav .ic{width:18px;height:18px}
+.rmv .ic{width:15px;height:15px;stroke-width:2.6}
+.srow em .ic,.dplan>span .ic{width:18px;height:18px}
+.rgo .ic{width:14px;height:14px}
+/* 홈 화면 */
+.hhero{background:radial-gradient(120% 90% at 100% 0%,#d6b47c26,transparent 60%),var(--card);padding:20px 18px 16px}
+.hh{font-size:16px;color:var(--sub);margin-top:4px;font-weight:500}.hh b{font-size:30px;color:var(--txt);font-weight:800;letter-spacing:-.03em;margin-right:3px}
+.flame{width:50px;height:50px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;background:#ffffff08;filter:grayscale(1);opacity:.5}
+.flame.on{background:radial-gradient(circle at 50% 60%,#ff9a3c33,#d6b47c0d);box-shadow:inset 0 0 0 1px #d6b47c40;filter:none;opacity:1}
+.week span.td:not(.on){box-shadow:inset 0 0 0 1.5px var(--acc);color:var(--acc);font-weight:700}
+.hstat{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px;padding-top:14px;border-top:1px solid #ffffff0d;font-size:11px;color:var(--sub);text-align:center}
+.hstat>div{display:flex;flex-direction:column;gap:2px}.hstat>div+div{border-left:1px solid #ffffff0d}
+.hstat b{font-size:18px;color:var(--txt);font-weight:700;font-variant-numeric:tabular-nums}.hstat b span{font-size:11px;color:var(--sub);font-weight:500;margin-left:1px}
+.hlive{width:100%;display:flex;align-items:center;gap:14px;color:var(--txt);font-family:inherit;cursor:pointer;background:linear-gradient(135deg,#2a2216,#16140f);border-color:#d6b47c40}
+.hlive b{font-size:17px;display:block;margin-top:3px}
+.hgo{flex-direction:column;align-items:flex-end!important;font-size:13px;font-weight:700;color:var(--acc);white-space:nowrap}
+.hgo span{display:flex;align-items:center;gap:2px}
+.hgo small{font-size:20px;color:var(--txt);font-variant-numeric:tabular-nums;margin-bottom:2px}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:6px}
+.qa button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0 10px;border-radius:18px;background:var(--card);border:1px solid #ffffff0d;color:var(--sub);font-size:12px;font-family:inherit;cursor:pointer;transition:transform .12s}
+.qa button span{width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:19px;background:#d6b47c14;box-shadow:inset 0 0 0 1px #d6b47c30}
+.qa button:active{transform:scale(.95)}
+.sechd{display:flex;align-items:center;justify-content:space-between;margin:26px 4px 10px}
+.sechd h2{margin:0}.sechd[onclick]{cursor:pointer}
+.sechd span{color:var(--sub)}.sechd span .ic{width:16px;height:16px}
+.hw .big{font-size:28px}
+.spark{width:110px;height:36px}
 /* 기록 화면 */
 .big small{font-size:13px;color:var(--sub);font-weight:500;margin-left:3px}
 .h2s{font-size:12px;color:var(--sub);font-weight:400;margin-left:6px}
@@ -563,19 +594,37 @@ function macroBars(t){const g=S.goals;return [['탄수화물','c','--c'],['단�
 
 const V={};
 /* ---------- 홈 ---------- */
+/* 앱 공통 화살표 아이콘 (모두 같은 선 굵기·모양): ico('r'|'l'|'u'|'d'|'play') */
+function ico(d,cls=''){if(d==='play')return `<svg class="ic ${cls}" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+ return `<svg class="ic ${cls}" viewBox="0 0 24 24" style="transform:rotate(${{r:0,d:90,l:180,u:270}[d]||0}deg)"><path d="M9.5 6l6 6-6 6"/></svg>`}
+/* 증감 표시: 값이 줄면 아래 화살표 */
+const trend=v=>v>0?ico('u','tr'):v<0?ico('d','tr'):'';
+const secH=(t,sub,on)=>`<div class="sechd" ${on?`onclick="${on}"`:''}><h2>${t}${sub?` <span class="h2s">${sub}</span>`:''}</h2>${on?`<span>${ico('r')}</span>`:''}</div>`;
 V.home=()=>{
- const t=today(),sum=sumDay(t),tl=S.logs.filter(l=>l.date===t),st=streak();
- let wk='';for(let i=6;i>=0;i--){const d=addDays(t,-i),on=S.logs.some(l=>l.date===d);wk+=`<div class="${dayCls(d)}">${'일월화수목금토'[new Date(d+'T00:00').getDay()]}<span class="${on?'on':''}">${+d.slice(8)}</span></div>`}
+ const t=today(),sum=sumDay(t),st=streak(),g=S.goals,h=new Date().getHours();
+ const greet=h<5?'늦은 밤이에요':h<11?'좋은 아침이에요':h<17?'좋은 오후예요':'좋은 저녁이에요';
+ const wkN=S.logs.filter(l=>l.date>addDays(t,-7)).length;
+ let wk='';for(let i=6;i>=0;i--){const d=addDays(t,-i),on=S.logs.some(l=>l.date===d);wk+=`<div class="${dayCls(d)}">${'일월화수목금토'[new Date(d+'T00:00').getDay()]}<span class="${on?'on':''} ${d===t?'td':''}">${+d.slice(8)}</span></div>`}
+ const a=S.active,aAll=a?a.ex.flatMap(e=>e.sets):[],aDone=aAll.filter(s=>s.done).length;
+ const ws=Object.entries(S.weights).sort(),wNow=ws.length?ws[ws.length-1]:null,wPrev=ws.length>1?ws[ws.length-2]:null,wd=wNow&&wPrev?wNow[1]-wPrev[1]:0;
+ const spark=(()=>{const e=ws.slice(-14);if(e.length<2)return '';const v=e.map(x=>x[1]),mn=Math.min(...v),mx=Math.max(...v),W=110,H=36,r=mx-mn||1;
+  const p=e.map((x,i)=>`${(i*W/(e.length-1)).toFixed(1)},${(4+(mx-x[1])/r*(H-8)).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" class="spark"><polyline points="${p}" fill="none" stroke="#d6b47c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${W}" cy="${(4+(mx-v[v.length-1])/r*(H-8)).toFixed(1)}" r="3" fill="#d6b47c"/></svg>`})();
  return `
- <div class="card"><div class="row between"><div><div class="sub">연속 운동</div><div class="big">🔥 ${st}일</div></div><div style="text-align:right"><div class="sub">이번 주 운동</div><div class="big">${S.logs.filter(l=>l.date>addDays(t,-7)).length}회</div></div></div>
- <div class="week" style="margin-top:14px">${wk}</div></div>
- ${S.active?`<div class="card" style="background:linear-gradient(135deg,#2a2216,#16140f);border-color:#d6b47c40"><div class="row between"><div><div class="sub">진행 중인 운동</div><b>${esc(S.active.name)}</b></div><button class="btn sm" onclick="go('workout')">이어하기</button></div></div>`:''}
- <h2>활동량 ${(()=>{const l=latestAct();return !act(t)&&l?`<span style="font-size:12px;font-weight:400">· 최근 데이터 ${kdate(l)}</span>`:''})()}</h2>
+ <div class="card hhero"><div class="row between" style="align-items:flex-start"><div><div class="sub" style="font-size:13px">${greet}</div><div class="hh">${st?`<b>${st}</b>일 연속 운동 중`:'오늘 운동을 시작해 볼까요?'}</div></div><div class="flame ${st?'on':''}">🔥</div></div>
+  <div class="week" style="margin-top:16px">${wk}</div>
+  <div class="hstat"><div><b>${wkN}<span>회</span></b>최근 7일</div><div><b>${Math.round(sum.kcal).toLocaleString()}<span>kcal</span></b>오늘 섭취</div><div><b>${((act(t)||{}).steps||0).toLocaleString()}<span>보</span></b>오늘 걸음</div></div></div>
+ ${a?`<button class="card hlive" onclick="go('workout')"><div style="flex:1;min-width:0;text-align:left"><div class="sub" style="font-size:11px;letter-spacing:.06em"><span class="live"></span>IN PROGRESS · <span id="helapsed">${dur(Date.now()-a.start)}</span></div><b>${esc(a.name)}</b><div class="sprog" style="margin-top:8px"><i style="width:${aAll.length?aDone/aAll.length*100:0}%"></i></div></div><div class="hgo"><small>${aDone}/${aAll.length}</small><span>이어하기${ico('r')}</span></div></button>`:''}
+ <div class="qa"><button onclick="go('workout')"><span>🏋️</span>운동</button><button onclick="dietDate=today();go('diet')"><span>🍽️</span>식단</button><button onclick="$('#hw').focus()"><span>⚖️</span>체중</button><button onclick="openSync()"><span>⌚</span>동기화</button></div>
+ ${secH('활동량',(()=>{const l=latestAct();return !act(t)&&l?`최근 데이터 ${kdate(l)}`:''})(),"selDay=today();go('stats')")}
  <div class="card">${actCard(act(t)?t:(latestAct()||t),true)}</div>
- <h2>오늘의 식단</h2>
- <div class="card" onclick="dietDate=today();go('diet')" style="cursor:pointer"><div class="row" style="gap:16px">${ring(sum.kcal,S.goals.kcal)}<div style="flex:1">${macroBars(sum)}</div></div></div>
- <h2>체중</h2>
- <div class="card"><div class="row"><input id="hw" type="number" inputmode="decimal" step="0.1" placeholder="오늘 체중 (kg)" value="${S.weights[t]??''}"><button class="btn sm" onclick="saveWeight(today(),$('#hw').value)">저장</button></div></div>`};
+ ${secH('오늘의 식단','',"dietDate=today();go('diet')")}
+ <div class="card dsum" onclick="dietDate=today();go('diet')" style="cursor:pointer"><div class="row" style="gap:14px;align-items:center">${kcalRing(sum.kcal,g.kcal)}
+  <div class="dstat"><div><span>섭취</span><b>${Math.round(sum.kcal).toLocaleString()}</b></div><div><span>목표</span><b>${g.kcal.toLocaleString()}</b></div><div><span>물</span><b>${(S.diet[t]||{}).water||0}<small class="sub" style="font-size:12px">/${g.water}잔</small></b></div></div></div>
+  <div class="mrings">${macroRing('탄수',sum.c,g.c,'var(--c)')}${macroRing('단백',sum.p,g.p,'var(--p)')}${macroRing('지방',sum.f,g.f,'var(--f)')}</div></div>
+ ${secH('체중','',"selDay=today();go('stats')")}
+ <div class="card hw"><div class="row between"><div><div class="big">${wNow?wNow[1]:'—'}<small>${wNow?'kg':''}</small></div><div class="sub" style="font-size:12px">${wNow?`${wNow[0]===t?'오늘':kdate(wNow[0])} 기록${wPrev?` · <span style="color:${wd<=0?'var(--ok)':'var(--red)'}">${trend(wd)} ${r1(Math.abs(wd))}kg</span>`:''}`:'아직 기록이 없어요'}</div></div>${spark}</div>
+  <div class="wset" style="margin-top:12px"><input id="hw" type="number" inputmode="decimal" step="0.1" placeholder="오늘 체중 (kg)" value="${S.weights[t]??''}"><button onclick="saveWeight(today(),$('#hw').value)">저장</button></div></div>`};
 function saveWeight(d,v){v=num(v);if(v>0)S.weights[d]=v;else delete S.weights[d];save();render()}
 
 /* ---------- 운동 ---------- */
@@ -594,7 +643,7 @@ V.workout=()=>{
  ${S.routines.map(r=>{const sets=r.ex.reduce((a,e)=>a+e.sets,0),mins=Math.round(sets*(1.2+S.rest/60)),last=lastOf(r.id);return `<div class="card rcard">
   <div class="row between" style="align-items:flex-start"><div style="min-width:0"><div class="rmeta">${r.ex.length}종목 · ${sets}세트 · 약 ${mins}분</div><b class="rname">${esc(r.name)}</b>${r.src?`<div class="sub" style="font-size:12px">📚 ${esc(r.src)} 스타일</div>`:''}</div><button class="redit" onclick="editRoutine('${r.id}')" aria-label="편집">✎</button></div>
   <div class="rlist">${r.ex.slice(0,5).map((e,i)=>`<div><span class="rn">${i+1}</span><span class="rx">${esc(e.name)}</span><span class="sub">${e.sets}×${e.r}${e.w?` · ${e.w}kg`:''}</span></div>`).join('')}${r.ex.length>5?`<div class="sub" style="padding-left:28px">외 ${r.ex.length-5}종목</div>`:''}</div>
-  <div class="row between" style="margin-top:14px"><span class="sub" style="font-size:12px">마지막 운동 · ${ago(last)}</span><button class="rgo" onclick="startSession('${r.id}')">▶ 시작</button></div></div>`}).join('')}
+  <div class="row between" style="margin-top:14px"><span class="sub" style="font-size:12px">마지막 운동 · ${ago(last)}</span><button class="rgo" onclick="startSession('${r.id}')">${ico('play')} 시작</button></div></div>`}).join('')}
  <div class="grid2" style="margin-top:4px"><button class="card tile" onclick="openPro()"><span>📚</span><b>프로 루틴</b><div class="sub">선수 스타일 불러오기</div></button><button class="card tile" onclick="pickExercise(showForm)"><span>📖</span><b>자세 사전</b><div class="sub">동작·근육 보기</div></button></div>
  <button class="btn ghost" onclick="startSession()">빈 운동으로 시작</button>`};
 async function startSession(id){
@@ -662,7 +711,7 @@ function restFinish(alert){const late=Date.now()-restEnd;restEnd=0;if(S.active&&
  restCancelNative();if(alert!==false)beep();const b=$('#restbar');b.classList.add('on','done');$('#rlabel').textContent='휴식 끝! 다음 세트 시작';$('#restt').textContent='GO';$('#rskip').textContent='확인';$('#rarc').style.strokeDashoffset=0;
  restDoneT=setTimeout(()=>b.classList.remove('on','done'),5000)}
 function tick(){
- if(S.active&&$('#elapsed'))$('#elapsed').textContent=dur(Date.now()-S.active.start);
+ if(S.active){const e=$('#elapsed')||$('#helapsed');if(e)e.textContent=dur(Date.now()-S.active.start)}
  if(restEnd){const left=restEnd-Date.now();if(left<=0)restFinish();else{$('#restt').textContent=dur(left+999);$('#rarc').style.strokeDashoffset=(188.5*(1-left/restTotal)).toFixed(1)}}}
 setInterval(tick,1000);
 /* 앱을 다시 열었을 때 진행 중이던 휴식 이어서 보여주기 */
@@ -704,9 +753,9 @@ function addPro(i,start){const t=PRO[i],ids=[];
 function editRoutine(id){const r=S.routines.find(x=>x.id===id);editR=r?JSON.parse(JSON.stringify(r)):{id:uid(),name:'',ex:[],isNew:true};renderEditor()}
 function renderEditor(){openModal(`<div class="row between"><h3>${editR.isNew?'새 루틴':'루틴 편집'}</h3><button class="x" onclick="closeModal()">✕</button></div>
  <label>루틴 이름</label><input value="${esc(editR.name)}" placeholder="예: 가슴 · 삼두" oninput="editR.name=this.value">
- <label>운동 순서 <span class="sub" style="font-weight:400">· ▲▼로 순서 바꾸기</span></label>
+ <label>운동 순서 <span class="sub" style="font-weight:400">· 화살표로 순서 바꾸기</span></label>
  ${editR.ex.map((e,i)=>`<div class="rord" id="ro${i}"><div class="rot"><span class="ron">${i+1}</span><b>${esc(e.name)}</b>
-  <button class="rmv" ${i?'':'disabled'} onclick="moveEx(${i},-1)" aria-label="위로">▲</button><button class="rmv" ${i<editR.ex.length-1?'':'disabled'} onclick="moveEx(${i},1)" aria-label="아래로">▼</button><button class="x" onclick="editR.ex.splice(${i},1);renderEditor()" aria-label="삭제">✕</button></div>
+  <button class="rmv" ${i?'':'disabled'} onclick="moveEx(${i},-1)" aria-label="위로">${ico('u')}</button><button class="rmv" ${i<editR.ex.length-1?'':'disabled'} onclick="moveEx(${i},1)" aria-label="아래로">${ico('d')}</button><button class="x" onclick="editR.ex.splice(${i},1);renderEditor()" aria-label="삭제">✕</button></div>
   <div class="rof"><label>세트<input type="number" inputmode="numeric" value="${e.sets}" onchange="editR.ex[${i}].sets=Math.max(1,num(this.value))"></label><label>kg<input type="number" inputmode="decimal" value="${e.w}" onchange="editR.ex[${i}].w=num(this.value)"></label><label>회<input type="number" inputmode="numeric" value="${e.r}" onchange="editR.ex[${i}].r=num(this.value)"></label></div></div>`).join('')||'<div class="sub" style="margin-bottom:10px">종목을 추가해 주세요</div>'}
  <button class="btn ghost" onclick="pickExercise(n=>{editR.ex.push({name:n,sets:3,w:0,r:10});renderEditor()})">+ 종목 추가</button>
  <button class="btn" onclick="saveRoutine()">저장</button>
@@ -737,7 +786,7 @@ V.diet=()=>{
  let strip='';for(let i=-3;i<=3;i++){const x=addDays(dietDate,i),w=new Date(x+'T00:00').getDay(),k=sumDay(x).kcal;
   strip+=`<button class="dd ${x===dietDate?'on':''} ${x===t?'td':''}" onclick="dietDate='${x}';render()"><span class="${dayCls(x)}">${'일월화수목금토'[w]}</span><b>${+x.slice(8)}</b><i class="${k>0?(k>g.kcal?'ov':'ok'):''}"></i></button>`}
  const ml=250,wGoal=g.water;
- return `<div class="dstrip"><button class="dnav" onclick="dietDate=addDays(dietDate,-7);render()">‹</button>${strip}<button class="dnav" onclick="dietDate=addDays(dietDate,7);render()">›</button></div>
+ return `<div class="dstrip"><button class="dnav" onclick="dietDate=addDays(dietDate,-7);render()" aria-label="이전 주">${ico('l')}</button>${strip}<button class="dnav" onclick="dietDate=addDays(dietDate,7);render()" aria-label="다음 주">${ico('r')}</button></div>
  ${dietDate!==t?`<div style="text-align:center;margin:-4px 0 10px"><button class="chip" onclick="dietDate=today();render()">오늘로 돌아가기</button></div>`:''}
  <div class="card dsum">
   <div class="row" style="gap:14px;align-items:center">${kcalRing(sum.kcal,g.kcal)}
@@ -750,7 +799,7 @@ V.diet=()=>{
    <div class="fk">${Math.round(i.kcal*i.q)}<span>kcal</span></div><button class="x" onclick="delFood('${m}',${ii})" aria-label="삭제">✕</button></div>`).join('')}</div>`:''}</div>`}).join('')}
  <div class="card wcard"><div class="row between"><div class="row" style="gap:10px"><div class="mi" style="background:#7fa8d81a;box-shadow:inset 0 0 0 1px #7fa8d840">💧</div><div><b>물</b><div class="sub">${+(d.water*ml/1000).toFixed(2)}L / ${+(wGoal*ml/1000).toFixed(2)}L · 한 잔 ${ml}ml</div></div></div><b style="color:var(--c);font-size:18px">${d.water}<span class="sub">/${wGoal}잔</span></b></div>
   <div class="drops">${Array.from({length:Math.max(wGoal,d.water+1)},(_,i)=>`<span class="${i<d.water?'on':''}" onclick="setWater(${i<d.water?i:i+1})"></span>`).join('')}</div></div>
- <button class="card dplan" onclick="openPlans()"><div class="mi">📋</div><div style="flex:1;text-align:left"><b>추천 식단</b><div class="sub">다이어트 · 벌크업 식단을 한 번에 넣기</div></div><span style="color:var(--acc);font-size:20px">›</span></button>`};
+ <button class="card dplan" onclick="openPlans()"><div class="mi">📋</div><div style="flex:1;text-align:left"><b>추천 식단</b><div class="sub">다이어트 · 벌크업 식단을 한 번에 넣기</div></div><span style="color:var(--acc)">${ico('r')}</span></button>`};
 function setWater(n){day(dietDate).water=n;save();render()}
 function delFood(m,i){day(dietDate).meals[m].splice(i,1);save();render()}
 function openFood(m){foodMeal=m;openModal(`<div class="row between"><h3>${m} 추가</h3><button class="x" onclick="closeModal()">✕</button></div>
@@ -813,7 +862,7 @@ V.stats=()=>{
  const mDiet=Object.keys(S.diet).filter(d=>d.startsWith(mp)&&hasDiet(d)),mKcal=mDiet.length?Math.round(mDiet.reduce((a,d)=>a+sumDay(d).kcal,0)/mDiet.length):0,mVol=ml.reduce((a,l)=>a+vol(l),0);
  const kp=g.kcal?Math.min(1,ss.kcal/g.kcal):0,w=S.weights[selDay],pw=Object.entries(S.weights).filter(([d])=>d<selDay).sort().pop();
  return `<div class="card calcard"><div class="row between" style="margin-bottom:14px"><div><div class="sub" style="letter-spacing:.08em;font-size:11px">${y}</div><div class="calm">${m+1}<span>월</span></div></div>
-  <div class="row" style="gap:6px">${mp!==t.slice(0,7)?`<button class="chip" onclick="calM=new Date();selDay=today();render()">오늘</button>`:''}<button class="cnav" onclick="calM=new Date(${y},${m-1},1);render()" aria-label="이전 달">‹</button><button class="cnav" onclick="calM=new Date(${y},${m+1},1);render()" aria-label="다음 달">›</button></div></div>
+  <div class="row" style="gap:6px">${mp!==t.slice(0,7)?`<button class="chip" onclick="calM=new Date();selDay=today();render()">오늘</button>`:''}<button class="cnav" onclick="calM=new Date(${y},${m-1},1);render()" aria-label="이전 달">${ico('l')}</button><button class="cnav" onclick="calM=new Date(${y},${m+1},1);render()" aria-label="다음 달">${ico('r')}</button></div></div>
   <div class="cal">${cells}</div>
   <div class="calleg"><span><i style="background:var(--ok)"></i>운동</span><span><i style="background:var(--c)"></i>식단</span><span><i style="background:var(--f)"></i>체중</span><span><i style="background:#a78bfa"></i>걸음 목표</span></div>
   <div class="mstat"><div><b>${ml.length}<span>회</span></b>운동</div><div><b>${mVol>=1000?(mVol/1000).toFixed(1):Math.round(mVol)}<span>${mVol>=1000?'t':'kg'}</span></b>총 볼륨</div><div><b>${mDiet.length}<span>일</span></b>식단 기록</div><div><b>${mKcal.toLocaleString()}</b>평균 kcal</div></div></div>
@@ -822,7 +871,7 @@ V.stats=()=>{
   <div class="logex">${l.ex.map((e,i)=>`<div><div class="row" style="gap:8px"><span class="rn">${i+1}</span><span style="font-size:14px;font-weight:500">${esc(e.name)}</span></div><div class="lsets">${e.sets.map(s=>`<span>${s.w}<small>kg</small> × ${s.r}</span>`).join('')}</div></div>`).join('')}</div></div>`).join(''):`<div class="card empty" style="padding:18px">이 날은 운동 기록이 없어요</div>`}
  <div class="grid2 dcards">
   <div class="card"><div class="sub">🍽️ 섭취</div><div class="big">${Math.round(ss.kcal).toLocaleString()}<small>kcal</small></div><div class="kbar"><i style="width:${kp*100}%;${ss.kcal>g.kcal?'background:var(--red)':''}"></i></div><div class="fm" style="margin-top:8px"><span><i style="background:var(--c)"></i>${r1(ss.c)}</span><span><i style="background:var(--p)"></i>${r1(ss.p)}</span><span><i style="background:var(--f)"></i>${r1(ss.f)}</span></div></div>
-  <div class="card"><div class="sub">⚖️ 체중</div><div class="big">${w??'—'}<small>${w!=null?'kg':''}</small></div>${w!=null&&pw?`<div class="sub" style="font-size:12px;color:${w-pw[1]<=0?'var(--ok)':'var(--red)'}">${w-pw[1]>0?'▲':w-pw[1]<0?'▼':''} ${r1(Math.abs(w-pw[1]))}kg · 이전 기록 대비</div>`:'<div class="sub" style="font-size:12px">아래에 입력해 주세요</div>'}
+  <div class="card"><div class="sub">⚖️ 체중</div><div class="big">${w??'—'}<small>${w!=null?'kg':''}</small></div>${w!=null&&pw?`<div class="sub" style="font-size:12px;color:${w-pw[1]<=0?'var(--ok)':'var(--red)'}">${trend(w-pw[1])} ${r1(Math.abs(w-pw[1]))}kg · 이전 기록 대비</div>`:'<div class="sub" style="font-size:12px">아래에 입력해 주세요</div>'}
    <div class="wset"><input id="sw" type="number" step="0.1" inputmode="decimal" placeholder="kg" value="${w??''}"><button onclick="saveWeight(selDay,$('#sw').value)">저장</button></div></div></div>
  <div class="card">${actCard(selDay,true)}</div>
  <h2>걸음 수 <span class="h2s">최근 14일</span></h2><div class="card">${stepChart(selDay)}</div>
@@ -832,7 +881,7 @@ async function delLog(id){if(await ask('이 운동 기록을 삭제할까요?\n�
 function weightChart(){const e=Object.entries(S.weights).sort().slice(-30);if(e.length<2)return '<div class="empty">체중을 2일 이상 기록하면 그래프가 보여요</div>';
  const vs=e.map(x=>x[1]),mn=Math.min(...vs)-0.5,mx=Math.max(...vs)+0.5,W=300,H=110,px=i=>10+i*(W-20)/(e.length-1),py=v=>10+(mx-v)/(mx-mn)*(H-30);
  const pts=e.map((x,i)=>`${px(i)},${py(x[1])}`).join(' '),d=vs[vs.length-1]-vs[0];
- return `<div class="row between"><div><div class="sub">최근</div><div class="big">${vs[vs.length-1]}<small>kg</small></div></div><div class="pill" style="color:${d<=0?'var(--ok)':'var(--red)'};background:${d<=0?'#3ccf8e14':'#e5534b14'}">${d>0?'▲ +':d<0?'▼ ':''}${r1(d)}kg · ${e.length}회</div></div>
+ return `<div class="row between"><div><div class="sub">최근</div><div class="big">${vs[vs.length-1]}<small>kg</small></div></div><div class="pill" style="color:${d<=0?'var(--ok)':'var(--red)'};background:${d<=0?'#3ccf8e14':'#e5534b14'}">${trend(d)} ${d>0?'+':''}${r1(d)}kg · ${e.length}회</div></div>
  <svg viewBox="0 0 ${W} ${H}" style="width:100%;margin-top:8px"><defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6b47c" stop-opacity=".3"/><stop offset="1" stop-color="#d6b47c" stop-opacity="0"/></linearGradient></defs>
  <polygon points="${px(0)},${H-20} ${pts} ${px(e.length-1)},${H-20}" fill="url(#wg)"/><polyline points="${pts}" fill="none" stroke="#d6b47c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${e.map((x,i)=>i===e.length-1?`<circle cx="${px(i)}" cy="${py(x[1])}" r="5" fill="#09090b" stroke="#d6b47c" stroke-width="2.5"/>`:`<circle cx="${px(i)}" cy="${py(x[1])}" r="2.2" fill="#d6b47c"/>`).join('')}
  <text x="10" y="${H-4}" fill="#8f8a80" font-size="10">${e[0][0].slice(5)}</text><text x="${W-10}" y="${H-4}" fill="#8f8a80" font-size="10" text-anchor="end">${e[e.length-1][0].slice(5)}</text></svg>`}
@@ -974,7 +1023,7 @@ const thumbCache={};
 function formThumb(n,ei){const [pri,sec]=musOf(n);
  if(!thumbCache[n])thumbCache[n]=`<svg viewBox="0 0 240 200" style="width:104px;height:87px;background:var(--card2);border-radius:10px;flex:none">${poseStatic(n)}</svg><svg viewBox="0 0 200 208" style="width:84px;height:87px;background:var(--card2);border-radius:10px;flex:none">${muscleMap(pri,sec)}</svg>`;
  return `<div class="row" style="gap:8px;margin:10px 0 4px;cursor:pointer" onclick="showForm(S.active.ex[${ei}].name)">${thumbCache[n]}
- <div style="flex:1;font-size:12px;line-height:1.6;min-width:0">${pri.length?`<div><b style="color:${MRED}">●</b> ${pri.map(m=>MUS[m]).join(' · ')}</div>`:''}${sec.length?`<div class="sub" style="font-size:12px"><b style="color:${MORG}">●</b> ${sec.map(m=>MUS[m]).join(' · ')}</div>`:''}<div style="color:var(--acc)">자세 포인트 ›</div></div></div>`}
+ <div style="flex:1;font-size:12px;line-height:1.6;min-width:0">${pri.length?`<div><b style="color:${MRED}">●</b> ${pri.map(m=>MUS[m]).join(' · ')}</div>`:''}${sec.length?`<div class="sub" style="font-size:12px"><b style="color:${MORG}">●</b> ${sec.map(m=>MUS[m]).join(' · ')}</div>`:''}<div style="color:var(--acc);display:flex;align-items:center;gap:2px">자세 포인트 ${ico('r')}</div></div></div>`}
 function showForm(n){const p=PT[patOf(n)],inf=infoOf(n),[pri,sec]=musOf(n);
  openModal(`<div class="row between"><h3>${esc(n)}</h3><button class="x" onclick="closeModal()">✕</button></div>
  <div style="margin-bottom:8px">${inf.part?`<span class="tag">${inf.part}</span>`:''}<span class="tag">${inf.eq}</span></div>
@@ -1201,22 +1250,22 @@ V.settings=()=>{const g=S.goals,mk=g.c*4+g.p*4+g.f*9||1,pc=x=>Math.round(x/mk*10
   <div class="gm">${[['c','탄수화물','var(--c)',4],['p','단백질','var(--p)',4],['f','지방','var(--f)',9]].map(([k,l,c,u])=>`<div><label><i style="background:${c}"></i>${l} <span>${pc(g[k]*u)}%</span></label><div class="gin"><input type="number" inputmode="numeric" value="${g[k]}" onchange="setGoal('${k}',this.value)"><span>g</span></div></div>`).join('')}</div>
   <div class="sub" style="font-size:12px;margin-top:10px;${Math.abs(mk-g.kcal)>100?'color:#e0a458':''}">탄단지 합계 ${Math.round(mk).toLocaleString()}kcal${Math.abs(mk-g.kcal)>100?` · 목표 칼로리와 ${Math.round(Math.abs(mk-g.kcal))}kcal 차이`:''}</div>
   <div class="grid2" style="margin-top:12px"><div class="gk"><label>💧 물</label><div class="gin"><input type="number" inputmode="numeric" value="${g.water}" onchange="setGoal('water',this.value)"><span>잔</span></div></div><div class="gk"><label>👟 걸음</label><div class="gin"><input type="number" inputmode="numeric" value="${g.steps}" onchange="setGoal('steps',this.value)"><span>보</span></div></div></div>
-  <button class="srow" onclick="autoGoal()"><span>⚡</span><div><b>체중으로 목표 자동 계산</b><div class="sub">감량 · 유지 · 증량</div></div><em>›</em></button></div>
+  <button class="srow" onclick="autoGoal()"><span>⚡</span><div><b>체중으로 목표 자동 계산</b><div class="sub">감량 · 유지 · 증량</div></div><em>${ico('r')}</em></button></div>
  <div class="card">${sec('🏋️','운동')}
   <div class="gk"><label>세트 간 기본 휴식</label><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${[60,90,120,180].map(s=>`<button class="chip ${S.rest===s?'on':''}" onclick="S.rest=${s};save();render()">${s<120?s+'초':s/60+'분'}</button>`).join('')}</div><div class="gin" style="margin-top:8px"><input type="number" inputmode="numeric" value="${S.rest}" onchange="S.rest=Math.max(10,num(this.value));save();render()"><span>초</span></div></div></div>
  <div class="card">${sec('⌚','갤럭시워치 · 삼성 헬스',S.lastSync?`마지막 동기화 ${new Date(S.lastSync).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} · ${Object.keys(S.activity).length}일 기록`:'아직 가져온 데이터가 없어요')}
   <button class="btn" onclick="openSync()">삼성 헬스 데이터 가져오기</button>
-  <button class="srow" onclick="ask('활동량 데이터를 모두 지울까요?\\n걸음 수·칼로리·심박 기록이 지워져요.',{ok:'지우기',danger:true}).then(y=>{if(y){S.activity={};save();render()}})"><span>🧹</span><div><b>활동량 데이터 지우기</b></div><em>›</em></button></div>
+  <button class="srow" onclick="ask('활동량 데이터를 모두 지울까요?\\n걸음 수·칼로리·심박 기록이 지워져요.',{ok:'지우기',danger:true}).then(y=>{if(y){S.activity={};save();render()}})"><span>🧹</span><div><b>활동량 데이터 지우기</b></div><em>${ico('r')}</em></button></div>
  <div class="card">${sec('📷','사진 인식','음식 사진 · 영양성분표')}
   <div class="keyst ${a.key?'on':''}"><i></i>${a.key?`API 키 등록됨 · ••••${esc(a.key.slice(-4))}`:'API 키가 필요해요'}</div>
   <div class="sub" style="line-height:1.6;font-size:12px;margin-top:8px">${a.key?'이 기기에만 저장되고 백업 파일에는 포함되지 않아요.':'platform.claude.com → API Keys에서 만들 수 있어요 (claude.ai 구독과 별개 요금).'}</div>
   <label>API 키</label><div class="row"><input id="aik" type="password" autocomplete="off" placeholder="${a.key?'새 키로 바꾸기':'sk-ant-...'}"><button class="btn sm" onclick="const v=$('#aik').value.trim();if(!v)return;const c=aiCfg();c.key=v;aiSave(c);render()">저장</button></div>
   <label>분석 모델</label><select onchange="const c=aiCfg();c.model=this.value;aiSave(c)">${AI_MODELS.map(([v,l])=>`<option value="${v}" ${a.model===v?'selected':''}>${l}</option>`).join('')}</select>
-  ${a.key?`<button class="srow" onclick="ask('API 키를 이 기기에서 지울까요?',{ok:'지우기',danger:true}).then(y=>{if(y){const c=aiCfg();c.key='';aiSave(c);render()}})"><span>🔑</span><div><b>API 키 지우기</b></div><em>›</em></button>`:''}</div>
+  ${a.key?`<button class="srow" onclick="ask('API 키를 이 기기에서 지울까요?',{ok:'지우기',danger:true}).then(y=>{if(y){const c=aiCfg();c.key='';aiSave(c);render()}})"><span>🔑</span><div><b>API 키 지우기</b></div><em>${ico('r')}</em></button>`:''}</div>
  <div class="card">${sec('💾','데이터','모든 기록은 이 기기에만 저장돼요. 가끔 백업해 두세요.')}
-  <button class="srow" onclick="exportData()"><span>📤</span><div><b>백업 파일 내보내기</b><div class="sub">JSON 파일로 저장</div></div><em>›</em></button>
-  <button class="srow" onclick="$('#imp').click()"><span>📥</span><div><b>백업 파일 불러오기</b><div class="sub">지금 기록을 백업 내용으로 바꿔요</div></div><em>›</em></button><input id="imp" type="file" accept=".json" style="display:none" onchange="importData(this.files[0])">
-  <button class="srow dan" onclick="resetAll()"><span>⚠️</span><div><b>전체 초기화</b><div class="sub">모든 기록 삭제 · 되돌릴 수 없어요</div></div><em>›</em></button></div>
+  <button class="srow" onclick="exportData()"><span>📤</span><div><b>백업 파일 내보내기</b><div class="sub">JSON 파일로 저장</div></div><em>${ico('r')}</em></button>
+  <button class="srow" onclick="$('#imp').click()"><span>📥</span><div><b>백업 파일 불러오기</b><div class="sub">지금 기록을 백업 내용으로 바꿔요</div></div><em>${ico('r')}</em></button><input id="imp" type="file" accept=".json" style="display:none" onchange="importData(this.files[0])">
+  <button class="srow dan" onclick="resetAll()"><span>⚠️</span><div><b>전체 초기화</b><div class="sub">모든 기록 삭제 · 되돌릴 수 없어요</div></div><em>${ico('r')}</em></button></div>
  <div class="foot"><div class="fl"></div>PROTEIN MAWANG<div class="sub">개인용 · 운동 &amp; 식단</div></div>`};
 function setGoal(k,v){S.goals[k]=num(v);save();render()}
 async function autoGoal(){const v=await askInput('현재 체중 (kg)',Object.values(S.weights).pop()||70,{type:'number',msg:'체중에 맞춰 칼로리·탄단지 목표를 계산해요'});const w=num(v);if(v==null||!w)return;
