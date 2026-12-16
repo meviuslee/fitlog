@@ -158,6 +158,17 @@ nav button.on::before{content:"";position:absolute;top:-9px;width:22px;height:2p
 .mealitem{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid #ffffff0d;font-size:14px}
 .rex{display:grid;grid-template-columns:1fr 52px 60px 52px 28px;gap:6px;align-items:center;margin-bottom:6px}
 .rex input{padding:8px 4px;text-align:center;font-size:14px}
+.rord{background:#ffffff05;border:1px solid #ffffff0d;border-radius:14px;padding:10px 10px 10px 12px;margin-bottom:8px;transition:background .4s,border-color .4s}
+.rord.moved{background:#d6b47c1a;border-color:#d6b47c66}
+.rot{display:flex;align-items:center;gap:8px}
+.rot b{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ron{width:24px;height:24px;flex:none;border-radius:8px;background:var(--gold);color:var(--ink);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.rmv{width:32px;height:32px;flex:none;border-radius:10px;border:1px solid #ffffff14;background:#ffffff08;color:var(--acc);font-size:11px;cursor:pointer}
+.rmv:disabled{opacity:.25;cursor:default}
+.rmv:not(:disabled):active{transform:scale(.9)}
+.rof{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;padding-left:32px}
+.rof label{margin:0;font-size:11px;color:var(--sub);display:flex;flex-direction:column;gap:3px}
+.rof input{padding:8px 4px;text-align:center;font-size:15px;font-weight:600}
 .empty{text-align:center;color:var(--sub);padding:24px 0}
 .water{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
 .water span{width:26px;height:32px;border-radius:4px 4px 8px 8px;background:var(--card2);cursor:pointer}
@@ -637,11 +648,17 @@ function addPro(i,start){const t=PRO[i],ids=[];
 function editRoutine(id){const r=S.routines.find(x=>x.id===id);editR=r?JSON.parse(JSON.stringify(r)):{id:uid(),name:'',ex:[],isNew:true};renderEditor()}
 function renderEditor(){openModal(`<div class="row between"><h3>${editR.isNew?'새 루틴':'루틴 편집'}</h3><button class="x" onclick="closeModal()">✕</button></div>
  <label>루틴 이름</label><input value="${esc(editR.name)}" placeholder="예: 가슴 · 삼두" oninput="editR.name=this.value">
- <label>종목 (세트 · kg · 회)</label>
- ${editR.ex.map((e,i)=>`<div class="rex"><span style="font-size:14px">${esc(e.name)}</span><input type="number" value="${e.sets}" onchange="editR.ex[${i}].sets=Math.max(1,num(this.value))"><input type="number" value="${e.w}" onchange="editR.ex[${i}].w=num(this.value)"><input type="number" value="${e.r}" onchange="editR.ex[${i}].r=num(this.value)"><button class="x" onclick="editR.ex.splice(${i},1);renderEditor()">✕</button></div>`).join('')||'<div class="sub">종목을 추가해 주세요</div>'}
+ <label>운동 순서 <span class="sub" style="font-weight:400">· ▲▼로 순서 바꾸기</span></label>
+ ${editR.ex.map((e,i)=>`<div class="rord" id="ro${i}"><div class="rot"><span class="ron">${i+1}</span><b>${esc(e.name)}</b>
+  <button class="rmv" ${i?'':'disabled'} onclick="moveEx(${i},-1)" aria-label="위로">▲</button><button class="rmv" ${i<editR.ex.length-1?'':'disabled'} onclick="moveEx(${i},1)" aria-label="아래로">▼</button><button class="x" onclick="editR.ex.splice(${i},1);renderEditor()" aria-label="삭제">✕</button></div>
+  <div class="rof"><label>세트<input type="number" inputmode="numeric" value="${e.sets}" onchange="editR.ex[${i}].sets=Math.max(1,num(this.value))"></label><label>kg<input type="number" inputmode="decimal" value="${e.w}" onchange="editR.ex[${i}].w=num(this.value)"></label><label>회<input type="number" inputmode="numeric" value="${e.r}" onchange="editR.ex[${i}].r=num(this.value)"></label></div></div>`).join('')||'<div class="sub" style="margin-bottom:10px">종목을 추가해 주세요</div>'}
  <button class="btn ghost" onclick="pickExercise(n=>{editR.ex.push({name:n,sets:3,w:0,r:10});renderEditor()})">+ 종목 추가</button>
  <button class="btn" onclick="saveRoutine()">저장</button>
  ${editR.isNew?'':`<button class="btn red" onclick="delRoutine()">루틴 삭제</button>`}`)}
+/* 루틴 종목 순서 이동: 옮긴 줄이 잠깐 금색으로 빛남 */
+function moveEx(i,d){const j=i+d,a=editR.ex;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];
+ const sc=$('#modal .sheet')||$('#modal>div'),top=sc?sc.scrollTop:0;renderEditor();const s2=$('#modal .sheet')||$('#modal>div');if(s2)s2.scrollTop=top;
+ const el=$('#ro'+j);if(el){el.classList.add('moved');setTimeout(()=>el.classList.remove('moved'),500)}}
 function saveRoutine(){if(!editR.name.trim()){alert('루틴 이름을 입력해 주세요');return}const isNew=editR.isNew;delete editR.isNew;
  if(isNew)S.routines.push(editR);else S.routines[S.routines.findIndex(x=>x.id===editR.id)]=editR;save();closeModal();render()}
 async function delRoutine(){if(await ask(`${editR.name||'루틴'}\n이 루틴을 삭제할까요?`,{ok:'삭제',danger:true})){S.routines=S.routines.filter(x=>x.id!==editR.id);save();closeModal();render()}}
