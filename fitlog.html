@@ -446,10 +446,41 @@ function setWater(n){day(dietDate).water=n;save();render()}
 function delFood(m,i){day(dietDate).meals[m].splice(i,1);save();render()}
 function openFood(m){foodMeal=m;openModal(`<div class="row between"><h3>${m} 추가</h3><button class="x" onclick="closeModal()">✕</button></div>
  <div class="grid2" style="margin-bottom:12px"><button class="btn" style="padding:14px 8px" onclick="startPhoto('food')">📷 음식 사진<div style="font-size:11px;font-weight:400;opacity:.85">찍으면 칼로리 자동 계산</div></button><button class="btn ghost" style="padding:14px 8px" onclick="startPhoto('label')">🏷 영양성분표<div style="font-size:11px;font-weight:400;opacity:.85">포장지 표를 읽어서 저장</div></button></div>
- <input id="fq" placeholder="🔍 음식 검색" oninput="filterFood()"><div id="flist" class="flist"></div>
- <button class="btn ghost" onclick="customFood()">✏️ 직접 입력하기</button>`);filterFood()}
-function filterFood(){const q=$('#fq').value.trim();
- $('#flist').innerHTML=S.foodDB.map((f,i)=>[f,i]).filter(([f])=>f.name.includes(q)).map(([f,i])=>`<div class="fitem" onclick="chooseFood(${i})"><div><b>${esc(f.name)}</b><div class="sub">${esc(f.unit)} · 탄${f.c} 단${f.p} 지${f.f}</div></div><span>${f.kcal}kcal</span></div>`).join('')||'<div class="empty">검색 결과가 없어요</div>'}
+ <input id="fq" placeholder="🔍 음식·제품 검색 (예: 신라면, 비비고 만두)" oninput="clearTimeout(fqT);fqT=setTimeout(filterFood,180)"><div id="flist" class="flist"></div>
+ <button class="btn ghost" onclick="customFood()">✏️ 직접 입력하기</button>`);filterFood();loadFDB().then(()=>{if($('#fq'))filterFood()}).catch(()=>{})}
+/* 시중 제품 DB (식약처 가공식품 영양성분, tools/build-food-db.js 로 생성). 한 줄: 이름\t제조사\tg|ml\tkcal\t탄\t단\t지\t1회량\t총량 (100g/ml 기준) */
+const FOODDB_VER='2026-12';let FDB=null,fdbP=null,fdbRes=[],fqT=0;
+function loadFDB(){if(FDB)return Promise.resolve(FDB);if(!fdbP)fdbP=fetch('fooddb.txt?v='+FOODDB_VER).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(t=>FDB=t).catch(e=>{fdbP=null;throw e});return fdbP}
+const FALIAS={cj:'씨제이',gs:'지에스',sk:'에스케이',lg:'엘지',sp:'에스피'};
+function searchFDB(q,max=60){if(!FDB||!q)return [];const ts=q.toLowerCase().split(/\s+/).filter(Boolean),pick=ts.filter(w=>!FALIAS[w]),t0=(pick.length?pick:ts).reduce((a,b)=>b.length>a.length?b:a),out=[],T=FDB;
+ const has=(h,w)=>h.includes(w)||(FALIAS[w]&&h.includes(FALIAS[w]));
+ /* 가장 긴 단어로 전체 텍스트를 훑고, 찾은 줄의 이름·제조사에 나머지 단어도 다 있는지 확인. 영문이 있으면 대소문자 무시 */
+ const re=/[a-z]/.test(t0)?new RegExp(t0.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'):null;let i=0;
+ while(out.length<max){let k;if(re){re.lastIndex=i;const m=re.exec(T);k=m?m.index:-1}else k=T.indexOf(t0,i);if(k<0)break;
+  const s=T.lastIndexOf('\n',k)+1,e=T.indexOf('\n',k),x=T.slice(s,e<0?T.length:e).split('\t');
+  if(k-s<x[0].length+1+x[1].length){const hay=(x[0]+' '+x[1]).toLowerCase();if(ts.every(w=>has(hay,w)))out.push(x)}
+  if(e<0)break;i=e+1}
+ return out}
+function filterFood(){const el=$('#flist');if(!el)return;const q=$('#fq').value.trim();
+ const mine=S.foodDB.map((f,i)=>[f,i]).filter(([f])=>f.name.includes(q)).map(([f,i])=>`<div class="fitem" onclick="chooseFood(${i})"><div><b>${esc(f.name)}</b><div class="sub">${esc(f.unit)} · 탄${f.c} 단${f.p} 지${f.f}</div></div><span>${f.kcal}kcal</span></div>`).join('');
+ let prod='';
+ if(q){if(!FDB)prod=`<div class="empty" style="padding:14px 0">시중 제품 목록 불러오는 중…<div style="font-size:11px">처음 한 번만 받아요 (약 8MB)</div></div>`;
+  else{fdbRes=searchFDB(q);prod=fdbRes.length?`<div class="sub" style="margin:14px 4px 2px;font-size:12px;letter-spacing:.04em">시중 제품 · 식약처 DB${fdbRes.length>=60?' (상위 60개, 더 자세히 검색해 보세요)':''}</div>`+fdbRes.map((x,i)=>`<div class="fitem" onclick="chooseProd(${i})"><div style="min-width:0"><b>${esc(x[0])}</b><div class="sub">${x[1]?esc(x[1])+' · ':''}100${x[2]}당 탄${x[4]} 단${x[5]} 지${x[6]}</div></div><span style="white-space:nowrap;padding-left:8px">${x[3]}kcal<div class="sub" style="font-size:11px;text-align:right">/100${x[2]}</div></span></div>`).join(''):''}}
+ el.innerHTML=(mine||'')+prod||(q&&FDB?'<div class="empty">검색 결과가 없어요</div>':mine?'':'<div class="empty">음식이나 제품 이름을 검색해 보세요</div>')}
+function chooseProd(i){const x=fdbRes[i],u=x[2],sv=+x[7]||0,pk=+x[8]||0,def=sv||pk||100;prodVals.q=$('#fq').value;
+ const opt=(v,l)=>v?`<button class="chip" onclick="$('#pamt').value=${v};prodCalc()">${l} ${v}${u}</button>`:'';
+ openModal(`<h3>${esc(x[0])}</h3><div class="sub">${x[1]?esc(x[1])+' · ':''}100${u}당 ${x[3]}kcal · 탄${x[4]} 단${x[5]} 지${x[6]}</div>
+ <label>먹은 양 (${u})</label><div class="chips" style="margin-top:6px">${opt(sv,'1회')}${pk&&pk!==sv?opt(pk,'1개(전체)'):''}${sv===100||pk===100?'':opt(100,'')}</div>
+ <input id="pamt" type="number" inputmode="decimal" value="${def}" oninput="prodCalc()" style="text-align:center;font-size:18px">
+ <div id="pcalc" class="card" style="margin:12px 0 0;text-align:center"></div>
+ <label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input id="psave" type="checkbox" style="width:auto">내 음식 목록에도 저장 (이 양 기준)</label>
+ <div class="grid2"><button class="btn ghost" onclick="openFood(foodMeal);$('#fq').value=prodVals.q;filterFood()">뒤로</button><button class="btn" onclick="addProd(${i})">추가</button></div>`);prodVals.x=x;prodCalc()}
+const prodVals={};
+function prodCalc(){const x=prodVals.x,a=num($('#pamt').value),k=a/100;prodVals.v={kcal:Math.round(x[3]*k),c:r1(x[4]*k),p:r1(x[5]*k),f:r1(x[6]*k),a};
+ $('#pcalc').innerHTML=`<div class="big">${prodVals.v.kcal} kcal</div><div class="sub">탄 ${prodVals.v.c}g · 단 ${prodVals.v.p}g · 지 ${prodVals.v.f}g</div>`}
+function addProd(i){const x=fdbRes[i],v=prodVals.v;if(!v||!(v.a>0)){alert('먹은 양을 입력해 주세요');return}
+ const f={name:`${x[0]} (${v.a}${x[2]})`,unit:`${v.a}${x[2]}`,kcal:v.kcal,c:v.c,p:v.p,f:v.f};
+ if($('#psave').checked)S.foodDB.unshift({...f,name:x[0]});day(dietDate).meals[foodMeal].push({name:f.name,kcal:f.kcal,c:f.c,p:f.p,f:f.f,q:1});save();closeModal();render()}
 function chooseFood(i){const f=S.foodDB[i];openModal(`<h3>${esc(f.name)}</h3><div class="sub">${esc(f.unit)} 기준 ${f.kcal}kcal · 탄${f.c} 단${f.p} 지${f.f}</div>
  <label>섭취량 (${esc(f.unit)} 기준 배수)</label><div class="row"><button class="btn ghost sm" onclick="$('#fqty').value=Math.max(.5,num($('#fqty').value)-.5)">−</button><input id="fqty" type="number" step="0.5" value="1" inputmode="decimal" style="text-align:center"><button class="btn ghost sm" onclick="$('#fqty').value=num($('#fqty').value)+.5">+</button></div>
  <div class="grid2"><button class="btn ghost" onclick="openFood(foodMeal)">뒤로</button><button class="btn" onclick="addFood(${i})">추가</button></div>
