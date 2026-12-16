@@ -650,6 +650,15 @@ let tab='home',dietDate=today(),calM=new Date(),selDay=today(),restEnd=0,pickCb=
 function openModal(h){$('#modal').innerHTML=`<div class="sheet">${h}</div>`;$('#modal').classList.add('on');addSteppers($('#modal'))}
 function closeModal(){$('#modal').classList.remove('on')}
 function go(t){tab=t;render();scrollTo(0,0)}
+/* 앱 아이콘 길게 누르기 바로가기: 주소 fitlog.html#s=workout|diet|weight|stats (안드로이드 앱은 window.openShortcut 직접 호출) */
+function nowMeal(){const h=new Date().getHours();return h<5?'간식':h<11?'아침':h<16?'점심':h<21?'저녁':'간식'}
+function openShortcut(s){closeModal();
+ if(s==='workout')go('workout');
+ else if(s==='diet'){dietDate=today();go('diet');openFood(nowMeal())}
+ else if(s==='weight'){go('home');const w=$('#hw');if(w){w.scrollIntoView({block:'center'});w.focus()}}
+ else if(s==='stats'){selDay=today();calM=new Date();go('stats')}}
+function hashShortcut(){const m=location.hash.match(/s=(\w+)/);if(!m)return;history.replaceState(null,'',location.pathname+location.search);openShortcut(m[1])}
+window.addEventListener('hashchange',hashShortcut);
 const TABS=[['home','🏠','홈'],['workout','🏋️','운동'],['diet','🍽️','식단'],['stats','📅','기록'],['settings','⚙️','설정']];
 function render(){
  const titles={home:'오늘',workout:S.active?'운동 중':'운동 루틴',diet:'식단',stats:'기록',settings:'설정'};
@@ -1373,7 +1382,7 @@ function exportData(){if(NATIVE){NATIVE.saveFile(`fitlog-backup-${today()}.json`
 function importData(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.routines||!d.logs)throw 0;ask('백업 파일로 덮어쓸까요?\n지금 이 기기의 기록이 백업 파일 내용으로 바뀌어요.',{ok:'덮어쓰기',danger:true}).then(y=>{if(y){S=Object.assign(JSON.parse(JSON.stringify(DEF)),d);migrate();save();render();alert('불러오기 완료')}})}catch(e){alert('올바른 백업 파일이 아니에요')}};r.readAsText(f)}
 async function resetAll(){if(await ask('모든 기록을 삭제할까요?\n운동·식단·체중 기록이 모두 지워지고 되돌릴 수 없어요.',{ok:'삭제',danger:true})&&await ask('정말 삭제할까요?\n마지막 확인이에요.',{ok:'모두 삭제',danger:true})){try{localStorage.removeItem(KEY)}catch(e){}S=load();render()}}
 
-render();
+render();hashShortcut();
 /* 시작 화면: 로고가 그려진 뒤 걷히고(전체 약 0.8초), 내용이 차례로 떠오름. 화면을 누르면 바로 넘어감 */
 (()=>{const el=$('#intro');if(!el)return;let done=false;const go=()=>{if(done)return;done=true;document.body.classList.add('enter');el.classList.add('out');
  setTimeout(()=>el.remove(),400);setTimeout(()=>document.body.classList.remove('enter'),1100)};
