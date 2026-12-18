@@ -56,7 +56,20 @@ function rig(P){
     /* 정강이 앞쪽 = 허벅지 방향에서 정강이 성분을 뺀 것 → 발끝 방향 */
     const tt=nrm(sub(knee,hip)),sd=nrm(sub(ank,knee)),so=sub(tt,mul(sd,dot(tt,sd)));let f=len(so)>.08?horiz(so):[0,0,0];if(len(f)<.25)f=horiz(pole);if(len(f)<.25)f=horiz(mv(Mp,[1,0,0]));if(len(f)<.25)f=horiz(mv(Mp,[0,1,0]));f=nrm(f);
     const fp=fpOf(T)*D,u=nrm(add(mul(f,Math.cos(fp)),[0,-Math.sin(fp),0])),n=nrm(add([0,Math.cos(fp),0],mul(f,Math.sin(fp))));Mf=[u,n,cross(u,n)];pole=front(hip,knee,ank,pole)}}
-  const u=Mf[0],n=Mf[1],heel=add(add(ank,mul(u,-.045)),mul(n,-.042)),toe=add(add(ank,mul(u,.15)),mul(n,-.05));
+  const u=Mf[0],n=Mf[1];let heel=add(add(ank,mul(u,-.045)),mul(n,-.042)),toe=add(add(ank,mul(u,.15)),mul(n,-.05));
+  /* 바닥 보호: 발·무릎이 바닥을 뚫으면 바닥 위로 끌어올림(무릎은 자동으로 굽음) */
+  if(P._cl){const low=Math.min(heel[1]-.036,toe[1]-.027,ank[1]-.037,knee[1]-.058);
+   if(low<-.004){let fu=horiz(u);if(len(fu)<.2)fu=horiz(pole);if(len(fu)<.2)fu=horiz(mv(Mp,[1,0,0]));fu=nrm(fu);
+    if(knee[1]-.058<-.004&&hip[1]>.1){/* 무릎이 바닥을 뚫음 → 무릎을 바닥에 대고 정강이를 바닥에 눕힘 */
+     knee=[knee[0],.058,knee[2]];const d=sub(knee,hip);knee=add(hip,mul(nrm(d),BD.th));if(knee[1]<.058)knee[1]=.058;
+     let sd=horiz(sub(ank,knee));if(len(sd)<.05)sd=mul(fu,-1);sd=nrm(sd);ank=add(knee,mul(sd,BD.sh));ank[1]=Math.max(.05,ank[1]);
+     heel=add(add(ank,mul(u,-.045)),mul(n,-.042));toe=add(add(ank,mul(u,.15)),mul(n,-.05));const l2=Math.min(heel[1]-.036,toe[1]-.027);if(l2<0){heel[1]-=l2;toe[1]-=l2}}
+    else{/* 발이 바닥을 뚫음 → 발을 바닥에 평평하게 딛고 무릎을 굽힘 */
+     let a2=[ank[0],BD.aH,ank[2]];const d0=sub(a2,hip);
+     if(len(d0)<.32&&Math.abs(d0[1])<.32){const hz=horiz(d0),need=Math.sqrt(.32*.32-d0[1]*d0[1]),dir=len(hz)>.01?nrm(hz):fu;a2=[hip[0]+dir[0]*need,a2[1],hip[2]+dir[2]*need]}
+     [knee,ank]=ik2(hip,a2,BD.th,BD.sh,pole);
+     const nu=[0,1,0];heel=add(add(ank,mul(fu,-.045)),mul(nu,-.042));toe=add(add(ank,mul(fu,.15)),mul(nu,-.05));
+     const l2=Math.min(heel[1]-.036,toe[1]-.027);if(l2<0){heel[1]-=l2;toe[1]-=l2;ank=[ank[0],ank[1]-l2,ank[2]]}}}}
   Object.assign(pts,{['hip'+side]:hip,['knee'+side]:knee,['ank'+side]:ank,['heel'+side]:heel,['toe'+side]:toe});
   F['th'+side]=[hip,frameFrom(hip,knee,pole)];F['sh'+side]=[knee,frameFrom(knee,ank,pole)];
   segs.push([hip,knee,.088,.058],[knee,ank,.058,.037],[heel,toe,.036,.027])};
@@ -68,7 +81,13 @@ function rig(P){
    el=add(sh,mv(Mu,[0,-BD.ua,0]));wr=add(el,mv(Mfa,[0,-BD.fa,0]));hd=nrm(mv(Mfa,[0,-1,0]));
    if(T){const fl=typeof T.at==='string'?false:typeof T[0]==='string'?T[3]===undefined:T.length===2;[el,wr]=ik2(sh,tgt(T,.035),BD.ua,BD.fa,pole);hd=nrm(sub(wr,el));
     if(fl){let h=horiz(hd);if(len(h)<.5)h=horiz(mv(Mp,[0,1,0]));if(len(h)<.3)h=horiz(mv(Mp,[1,0,0]));hd=nrm(h)}}}
-  const tip=add(wr,mul(hd,BD.hand));
+  let tip=add(wr,mul(hd,BD.hand));
+  /* 바닥 보호: 팔이 바닥을 뚫으면 손을 바닥 위에 내려놓듯 다시 맞춤 */
+  if(P._cl&&Math.min(el[1]-.04,wr[1]-.031,tip[1]-.025)<-.004){
+   let t=[wr[0],.033,wr[2]];if(len(horiz(sub(t,sh)))<.12){const h=horiz(sub(wr,sh));const hh=len(h)>.02?nrm(h):nrm(horiz(mv(Mc,[1,0,0])));t=add([sh[0],.033,sh[2]],mul(hh,.3))}
+   [el,wr]=ik2(sh,t,BD.ua,BD.fa,pole);
+   if(el[1]<.042){el=[el[0],.042,el[2]];const d=horiz(sub(wr,el));wr=add(el,mul(len(d)>.02?nrm(d):nrm(horiz(sub(el,sh))),BD.fa));wr[1]=.033}
+   let h=horiz(sub(wr,el));if(len(h)<.05)h=horiz(mv(Mc,[1,0,0]));hd=nrm(h);tip=add(wr,mul(hd,BD.hand))}
   Object.assign(pts,{['sh'+side]:sh,['elb'+side]:el,['wr'+side]:wr,['hand'+side]:tip});
   F['ua'+side]=[sh,frameFrom(sh,el,pole)];F['fa'+side]=[el,frameFrom(el,wr,pole)];
   segs.push([sh,el,.05,.04],[el,wr,.04,.029],[wr,tip,.031,.025])};
@@ -82,10 +101,11 @@ function rig(P){
 
 /* 바닥 고정: 가장 낮은 점이 y=0에 닿게 */
 const ellMinY=e=>{const [c,M,r]=e;return c[1]-Math.sqrt((M[0][1]*r[0])**2+(M[1][1]*r[1])**2+(M[2][1]*r[2])**2)};
-function minY(R){let m=1e9;for(const s of R.segs.slice(0,16))m=Math.min(m,s[0][1]-s[2],s[1][1]-s[3]);for(const e of R.ells)m=Math.min(m,ellMinY(e));return m}
+function minY(R){let m=1e9;R.segs.slice(0,16).forEach((s,j)=>{if(j>=6&&j<=11)return;/* 팔은 받침으로 쓰지 않음 */m=Math.min(m,s[0][1]-s[2],s[1][1]-s[3])});for(const e of R.ells)m=Math.min(m,ellMinY(e));return m}
 function minYof(R,names){let m=1e9;for(const n of names){if(n==='seat'){m=Math.min(m,ellMinY(R.ells[0]));continue}if(n==='back'){m=Math.min(m,ellMinY(R.ells[2]));continue}if(n==='head'){m=Math.min(m,ellMinY(R.ells[3]));continue}const p=R.pts[n];m=Math.min(m,p[1]-(/^(toe|heel)/.test(n)?.027:/^(knee)/.test(n)?.055:/^(hand|wr)/.test(n)?.028:/^elb/.test(n)?.04:/^sh[rl]$/.test(n)?.06:.1))}return m}
 function solve(E,P){let Q=P,R=rig(Q);
  if(E.gl===false||P.gl===false)return R;
+ Q=Object.assign({},P,{_cl:1});R=rig(Q);
  const gr=P.gr||E.gr;
  for(let i=0;i<4;i++){const m=gr?minYof(R,gr):minY(R);if(Math.abs(m+(P.lift||0)*-1)<1e-4&&!P.lift)break;
   const dy=-(m-(P.lift||0));if(Math.abs(dy)<1e-4)break;Q=Object.assign({},Q,{p:[(Q.p||[0,1,0])[0],(Q.p||[0,1,0])[1]+dy,(Q.p||[0,1,0])[2]]});R=rig(Q)}
