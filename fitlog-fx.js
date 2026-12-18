@@ -32,7 +32,7 @@ const horiz=v=>[v[0],0,v[2]];
 
 function rig(P){
  const IK=P.ik||{};
- if(!P._pre&&Object.values(IK).some(T=>T&&(typeof T.at==='string'||typeof T[0]==='string'))){const R0=rig(Object.assign({},P,{ik:{},_pre:1}));P=Object.assign({},P,{_pre:R0.pts})}
+ if(!P._pre&&Object.values(IK).some(T=>T&&(T.mix||typeof T.at==='string'||typeof T[0]==='string'))){const R0=rig(Object.assign({},P,{ik:{},_pre:1}));P=Object.assign({},P,{_pre:R0.pts})}
  const o=P.o||[0,0,0],sp=P.s||[0,0,0],nk=P.n||[0,0],p0=P.p||[0,1,0];
  const Mp=M3(RY(o[0]),RZ(-o[1]),RX(o[2]));
  const half=M3(RZ(-sp[0]/2),RX(sp[1]/2),RY(sp[2]/2));
@@ -42,14 +42,14 @@ function rig(P){
  const F={pel:[p0,Mp],abd:[waist,M1],chest:[waist,Mc],head:[headC,Mh]},pts={},segs=[];
  /* 손발 목표: [x,z] 바닥 / [x,y,z] / ['기준점이름',dx,dz(,y)] */
  const pre=P._pre;
- const tgt=(T,fy)=>{if(typeof T.at==='string')return add(pre[T.at],T.d);if(typeof T[0]==='string'){const b=pre[T[0]];return [b[0]+T[1],T[3]===undefined?fy:T[3],b[2]+T[2]]}return T.length===2?[T[0],fy,T[1]]:T.slice(0,3)};
- const fpOf=T=>typeof T.at==='string'?(T.fp||0):typeof T[0]==='string'?(T[4]||0):(T.length>3?T[3]:0);
+ const tgt=(T,fy)=>{if(T.mix){const a=tgt(T.mix[0],fy),b=tgt(T.mix[1],fy),k=T.mix[2];return a.map((v,i)=>v+(b[i]-v)*k)}if(typeof T.at==='string')return add(pre[T.at],T.d);if(typeof T[0]==='string'){const b=pre[T[0]];return [b[0]+T[1],T[3]===undefined?fy:T[3],b[2]+T[2]]}return T.length===2?[T[0],fy,T[1]]:T.slice(0,3)};
+ const fpOf=T=>T.mix?fpOf(T.mix[0])*(1-T.mix[2])+fpOf(T.mix[1])*T.mix[2]:typeof T.at==='string'?(T.fp||0):typeof T[0]==='string'?(T[4]||0):(T.length>3?T[3]:0);
  const front=(a,b,c,fb)=>{const t=nrm(sub(b,a)),s=nrm(sub(c,b)),o=sub(s,mul(t,dot(s,t)));return len(o)>.06?nrm(mul(o,-1)):fb};
  const leg=side=>{const sg=side==='r'?1:-1,A=P['l'+side]||[0,0,0,0,0],T=IK['l'+side];
   const hip=add(p0,mv(Mp,[0,BD.hipY,sg*BD.hipW]));let knee,ank,Mf,pole;
   if(!Array.isArray(A)){/* 방향 지정 {t:허벅지,s:정강이,f:발끝}(월드) */
    const t=nrm(A.t),s=nrm(A.s);knee=add(hip,mul(t,BD.th));ank=add(knee,mul(s,BD.sh));pole=front(hip,knee,ank,mv(Mp,[1,0,0]));
-   const shf=sub(mul(pole,1),mul(s,dot(pole,s)));let u=A.f?nrm(A.f):nrm(len(shf)>.05?shf:pole);const up=mul(s,-1);let n=sub(up,mul(u,dot(up,u)));n=len(n)>.05?nrm(n):[0,1,0];Mf=[u,n,cross(u,n)]}
+   let u;if(A.f)u=nrm(A.f);else{/* 발끝 기본 방향: 허벅지를 정강이에 수직으로 투영(무릎이 향하는 쪽) → 가능하면 발바닥을 평평하게 */let ft=sub(t,mul(s,dot(t,s)));if(len(ft)<.15){const fw=mv(Mp,[1,0,0]);ft=sub(fw,mul(s,dot(fw,s)))}if(len(ft)<.15)ft=sub([0,1,0],mul(s,-s[1]));u=nrm(ft);const h=horiz(u);if(len(h)>.3){const uf=nrm(h),c=dot(uf,mul(s,-1));if(c<=.5&&c>=-.77)u=uf}}const up=mul(s,-1);let n=sub(up,mul(u,dot(up,u)));n=len(n)>.05?nrm(n):[0,1,0];Mf=[u,n,cross(u,n)]}
   else{const Mt=M3(Mp,RZ(A[0]),RX(-sg*A[1]),RY(sg*A[2])),Ms=mm(Mt,RZ(-A[3]));
    knee=add(hip,mv(Mt,[0,-BD.th,0]));ank=add(knee,mv(Ms,[0,-BD.sh,0]));Mf=mm(Ms,RZ(A[4]||0));pole=mv(Mt,[1,0,0]);
    if(T){[knee,ank]=ik2(hip,tgt(T,BD.aH),BD.th,BD.sh,pole);
@@ -58,14 +58,14 @@ function rig(P){
     const fp=fpOf(T)*D,u=nrm(add(mul(f,Math.cos(fp)),[0,-Math.sin(fp),0])),n=nrm(add([0,Math.cos(fp),0],mul(f,Math.sin(fp))));Mf=[u,n,cross(u,n)];pole=front(hip,knee,ank,pole)}}
   const u=Mf[0],n=Mf[1];let heel=add(add(ank,mul(u,-.045)),mul(n,-.042)),toe=add(add(ank,mul(u,.15)),mul(n,-.05));
   /* 바닥 보호: 발·무릎이 바닥을 뚫으면 바닥 위로 끌어올림(무릎은 자동으로 굽음) */
-  if(P._cl){const low=Math.min(heel[1]-.036,toe[1]-.027,ank[1]-.037,knee[1]-.058);
+  if(P._cl){const need=(P._fl&&P._fl[side])||0,low=Math.min(heel[1]-.036-need,toe[1]-.027-need,ank[1]-.037-need,knee[1]-.058);/* need: 발을 옮기는 중이면 그만큼 들어 올림 */
    if(low<-.004){let fu=horiz(u);if(len(fu)<.2)fu=horiz(pole);if(len(fu)<.2)fu=horiz(mv(Mp,[1,0,0]));fu=nrm(fu);
     if(knee[1]-.058<-.004&&hip[1]>.1){/* 무릎이 바닥을 뚫음 → 무릎을 바닥에 대고 정강이를 바닥에 눕힘 */
      knee=[knee[0],.058,knee[2]];const d=sub(knee,hip);knee=add(hip,mul(nrm(d),BD.th));if(knee[1]<.058)knee[1]=.058;
      let sd=horiz(sub(ank,knee));if(len(sd)<.05)sd=mul(fu,-1);sd=nrm(sd);ank=add(knee,mul(sd,BD.sh));ank[1]=Math.max(.05,ank[1]);
      heel=add(add(ank,mul(u,-.045)),mul(n,-.042));toe=add(add(ank,mul(u,.15)),mul(n,-.05));const l2=Math.min(heel[1]-.036,toe[1]-.027);if(l2<0){heel[1]-=l2;toe[1]-=l2}}
     else{/* 발이 바닥을 뚫음 → 발을 바닥에 평평하게 딛고 무릎을 굽힘 */
-     let a2=[ank[0],BD.aH,ank[2]];const d0=sub(a2,hip);
+     let a2=[ank[0],BD.aH+need,ank[2]];const d0=sub(a2,hip);
      if(len(d0)<.32&&Math.abs(d0[1])<.32){const hz=horiz(d0),need=Math.sqrt(.32*.32-d0[1]*d0[1]),dir=len(hz)>.01?nrm(hz):fu;a2=[hip[0]+dir[0]*need,a2[1],hip[2]+dir[2]*need]}
      [knee,ank]=ik2(hip,a2,BD.th,BD.sh,pole);
      const nu=[0,1,0];heel=add(add(ank,mul(fu,-.045)),mul(nu,-.042));toe=add(add(ank,mul(fu,.15)),mul(nu,-.05));
@@ -79,8 +79,10 @@ function rig(P){
    const u=nrm(A.u),f=nrm(A.f||A.u);el=add(sh,mul(u,BD.ua));wr=add(el,mul(f,BD.fa));hd=nrm(A.h||f);pole=front(sh,el,wr,mv(Mc,[-1,0,0]));pole=mul(pole,1)}
   else{const Mu=M3(Mc,RZ(A[0]),RX(-sg*A[1]),RY(sg*A[2])),Mfa=mm(Mu,RZ(A[3]));pole=mv(Mu,[-1,0,0]);
    el=add(sh,mv(Mu,[0,-BD.ua,0]));wr=add(el,mv(Mfa,[0,-BD.fa,0]));hd=nrm(mv(Mfa,[0,-1,0]));
-   if(T){const fl=typeof T.at==='string'?false:typeof T[0]==='string'?T[3]===undefined:T.length===2;[el,wr]=ik2(sh,tgt(T,.035),BD.ua,BD.fa,pole);hd=nrm(sub(wr,el));
+   if(T){const flOf=T=>T.mix?flOf(T.mix[T.mix[2]<.5?0:1]):typeof T.at==='string'?false:typeof T[0]==='string'?T[3]===undefined:T.length===2,fl=flOf(T);[el,wr]=ik2(sh,tgt(T,.035),BD.ua,BD.fa,pole);hd=nrm(sub(wr,el));
     if(fl){let h=horiz(hd);if(len(h)<.5)h=horiz(mv(Mp,[0,1,0]));if(len(h)<.3)h=horiz(mv(Mp,[1,0,0]));hd=nrm(h)}}}
+  /* 짚은 손 고정: 바닥을 짚은 손은 미끄러지지 않음(옮길 땐 살짝 들어서 이동) */
+  if(P._hp&&P._hp[side]){const t=P._hp[side];if(len(sub(t,sh))<BD.ua+BD.fa-.005){[el,wr]=ik2(sh,t,BD.ua,BD.fa,pole);let h=horiz(sub(wr,el));if(len(h)<.05)h=horiz(mv(Mc,[1,0,0]));hd=nrm(h)}}
   let tip=add(wr,mul(hd,BD.hand));
   /* 바닥 보호: 팔이 바닥을 뚫으면 손을 바닥 위에 내려놓듯 다시 맞춤 */
   if(P._cl&&Math.min(el[1]-.04,wr[1]-.031,tip[1]-.025)<-.004){
@@ -103,13 +105,43 @@ function rig(P){
 const ellMinY=e=>{const [c,M,r]=e;return c[1]-Math.sqrt((M[0][1]*r[0])**2+(M[1][1]*r[1])**2+(M[2][1]*r[2])**2)};
 function minY(R){let m=1e9;R.segs.slice(0,16).forEach((s,j)=>{if(j>=6&&j<=11)return;/* 팔은 받침으로 쓰지 않음 */m=Math.min(m,s[0][1]-s[2],s[1][1]-s[3])});for(const e of R.ells)m=Math.min(m,ellMinY(e));return m}
 function minYof(R,names){let m=1e9;for(const n of names){if(n==='seat'){m=Math.min(m,ellMinY(R.ells[0]));continue}if(n==='back'){m=Math.min(m,ellMinY(R.ells[2]));continue}if(n==='head'){m=Math.min(m,ellMinY(R.ells[3]));continue}const p=R.pts[n];m=Math.min(m,p[1]-(/^(toe|heel)/.test(n)?.027:/^(knee)/.test(n)?.055:/^(hand|wr)/.test(n)?.028:/^elb/.test(n)?.04:/^sh[rl]$/.test(n)?.06:.1))}return m}
+function groundQ(Q,gr,lift){let R=rig(Q);lift=lift||0;
+ for(let i=0;i<4;i++){const m=gr?minYof(R,gr):minY(R);const dy=-(m-lift);if(Math.abs(dy)<1e-4)break;const p=Q.p||[0,1,0];Q=Object.assign({},Q,{p:[p[0],p[1]+dy,p[2]]});R=rig(Q)}
+ return [Q,R]}
 function solve(E,P){let Q=P,R=rig(Q);
  if(E.gl===false||P.gl===false)return R;
- Q=Object.assign({},P,{_cl:1});R=rig(Q);
- const gr=P.gr||E.gr;
- for(let i=0;i<4;i++){const m=gr?minYof(R,gr):minY(R);if(Math.abs(m+(P.lift||0)*-1)<1e-4&&!P.lift)break;
-  const dy=-(m-(P.lift||0));if(Math.abs(dy)<1e-4)break;Q=Object.assign({},Q,{p:[(Q.p||[0,1,0])[0],(Q.p||[0,1,0])[1]+dy,(Q.p||[0,1,0])[2]]});R=rig(Q)}
+ Q=Object.assign({},P,{_cl:1});
+ /* 발 옮기기: 앞뒤 키프레임에서 발 위치가 다르면 옮기는 동안 발을 살짝 들어 바닥에 끌리지 않게 */
+ if(P._seg&&!P._nohp&&E.f&&P._seg[0]!==P._seg[1]){const K=footKeys(E),[a,b,u]=P._seg,fl={};let any=0;for(const s of ['r','l']){const A=K[a][s],B=K[b][s],d=Math.hypot(B[0]-A[0],B[1]-A[1]);if(d>.08&&(A[2]||B[2])){fl[s]=Math.sin(Math.PI*mj(cl((u-.06)/.94)))*Math.min(.12,.35*d);any=1}}if(any)Q._fl=fl}
+ /* 받치는 곳이 바뀌는 구간(예: 엉덩이→무릎)은 두 높이를 부드럽게 섞음(순간이동 방지) */
+ let ga=P.gr||E.gr,gb=null,kb=0;
+ if(P._seg&&E.f&&P._seg[0]!==P._seg[1]){const A=E.f[P._seg[0]].gr||E.gr,B=E.f[P._seg[1]].gr||E.gr;if(JSON.stringify(A)!==JSON.stringify(B)){ga=A;gb=B;kb=mj(cl(P._seg[2]))}}
+ const KY=gb?keyY(E):null,ya=gb?KY[P._seg[0]]:0,yb=gb?KY[P._seg[1]]:0;
+ const G=Q=>{if(!gb)return groundQ(Q,ga,P.lift);const p0=Q.p||[0,1,0];let Q2=Object.assign({},Q,{p:[p0[0],ya+(yb-ya)*kb,p0[2]]}),R2=rig(Q2);
+  for(let i=0;i<3;i++){const m=minY(R2);if(Math.abs(m)<1e-4)break;Q2=Object.assign({},Q2,{p:[Q2.p[0],Q2.p[1]-m,Q2.p[2]]});R2=rig(Q2)}return [Q2,R2]};
+ [Q,R]=G(Q);
+ /* 고정점: 바닥에 닿아 체중을 받치는 곳(무릎·발·엉덩이)은 미끄러지지 않고 제자리 → 몸이 그 위에서 움직임 */
+ const pin=E.pin===false||P._nopin?null:pinOf(E);
+ if(pin)for(let i=0;i<2;i++){const h=pinH(R,pin.n);const w=Math.max(0,Math.min(1,1-(h-.012)/.04));if(w<=0)break;const c=pinP(R,pin.n);
+  const dx=(pin.at[0]-c[0])*w,dz=(pin.at[1]-c[2])*w;if(Math.hypot(dx,dz)<1e-4)break;const p=Q.p||[0,1,0];Q=Object.assign({},Q,{p:[p[0]+dx,p[1],p[2]+dz]});R=rig(Q);const m=minY(R);if(m<-1e-3){Q=Object.assign({},Q,{p:[Q.p[0],Q.p[1]-m,Q.p[2]]});R=rig(Q)}}
+ /* 짚은 손: 앞뒤 키프레임 모두 바닥을 짚고 있으면 그 사이에도 손을 바닥에 고정(위치가 바뀌면 살짝 들어 옮김) */
+ if(P._seg&&!P._nohp&&E.hpin!==false&&E.f){const K=handKeys(E),[a,b,u]=P._seg,hp={};let any=0;
+  for(const s of ['r','l']){const A=K[a]&&K[a][s],B=K[b]&&K[b][s];if(!A||!B)continue;const k=mj(cl(u)),d=Math.hypot(B[0]-A[0],B[1]-A[1]);
+   hp[s]=[A[0]+(B[0]-A[0])*k,.033+(d>.04?Math.sin(Math.PI*k)*Math.min(.09,.45*d):0),A[1]+(B[1]-A[1])*k];any=1}
+  if(any){Q=Object.assign({},Q,{_hp:hp});R=rig(Q)}}
  return R}
+function keyY(E){if(E._ky)return E._ky;E._ky=E.f.map(f=>(groundQ(Object.assign({},f,{_cl:1}),f.gr||E.gr,f.lift)[0].p||[0,1,0])[1]);return E._ky}
+function footKeys(E){if(E._fk)return E._fk;E._fk=E.f.map(f=>{const R=solve(E,Object.assign({},f,{_nohp:1})),o={};for(const s of ['r','l']){const a=R.pts['ank'+s],lo=Math.min(R.pts['heel'+s][1]-.036,R.pts['toe'+s][1]-.027);o[s]=[a[0],a[2],lo<.02]}return o});return E._fk}
+function handKeys(E){if(E._hk)return E._hk;E._hk=[];
+ E._hk=E.f.map(f=>{const R=solve(E,Object.assign({},f,{_nohp:1})),o={};for(const s of ['r','l']){const w=R.pts['wr'+s];if(w[1]-.031<.025)o[s]=[w[0],w[2]]}return o});return E._hk}
+const PIN_R={kneer:.058,kneel:.058,heelr:.036,heell:.036,toer:.027,toel:.027,handr:.03,handl:.03};
+function pinP(R,n){return n==='seat'?R.ells[0][0]:R.pts[n]}
+function pinH(R,n){return n==='seat'?ellMinY(R.ells[0]):R.pts[n][1]-PIN_R[n]}
+function pinOf(E){if(E._pin!==undefined)return E._pin;E._pin=null;if(!E.f||E.box||E.anim)return null;
+ const tl=E._tl||(E._tl=timeline(E)),N=40,cnt={},first={},order=['kneer','kneel','seat','heelr','heell','toer','toel'];
+ for(let i=0;i<N;i++){const R=solve(Object.assign({},E,{pin:false}),Object.assign(poseAt(E,tl.T*i/N),{_nohp:1}));for(const n of order){if(pinH(R,n)<.012){cnt[n]=(cnt[n]||0)+1;if(!first[n]){const c=pinP(R,n);first[n]=[c[0],c[2]]}}}}
+ let best=null;for(const n of order)if((cnt[n]||0)>=N*.6&&(!best||cnt[n]>cnt[best]+N*.1))best=n;
+ if(best)E._pin={n:best,at:first[best]};return E._pin}
 
 /* ── 키프레임 보간 (최소 저크 곡선 + 팔다리 약간 늦게) ── */
 const mj=t=>t*t*t*(t*(t*6-15)+10),cl=t=>Math.max(0,Math.min(1,t));
@@ -122,7 +154,7 @@ function mixv(a,b,k){if(a===undefined)return b;if(b===undefined)return a;
 /* 팔다리 표현 방식(각도/손발고정/방향)이 다른 두 자세 사이는 방향으로 바꿔서 보간 */
 const LK=['lr','ll','ar','al'];
 const KIND=(P,K)=>P[K]&&!Array.isArray(P[K])?'d':(P.ik&&P.ik[K])?'ik':'fk';
-function dirs(P){if(P.__d)return P.__d;const q=rig(P).pts,d={};
+function dirs(P){if(P.__d)return P.__d;const q=(P.gl===false?rig(P):groundQ(Object.assign({},P,{_cl:1}),P.gr,P.lift)[1]).pts,d={};/* 바닥에 놓인 실제 모양에서 방향을 뽑음 */
  ['r','l'].forEach(s=>{d['l'+s]={t:nrm(sub(q['knee'+s],q['hip'+s])),s:nrm(sub(q['ank'+s],q['knee'+s])),f:nrm(sub(q['toe'+s],q['heel'+s]))};
   d['a'+s]={u:nrm(sub(q['elb'+s],q['sh'+s])),f:nrm(sub(q['wr'+s],q['elb'+s])),h:nrm(sub(q['hand'+s],q['wr'+s]))}});
  Object.defineProperty(P,'__d',{value:d,enumerable:false});return d}
@@ -131,8 +163,14 @@ function unify(A,B){let A2=A,B2=B;
   if(A2===A){A2=Object.assign({},A);if(A.ik)A2.ik=Object.assign({},A.ik)}if(B2===B){B2=Object.assign({},B);if(B.ik)B2.ik=Object.assign({},B.ik)}
   A2[K]=dirs(A)[K];B2[K]=dirs(B)[K];if(A2.ik)delete A2.ik[K];if(B2.ik)delete B2.ik[K]}
  return [A2,B2]}
-function mixPose(A,B,t){[A,B]=unify(A,B);const k=mj(t),kl=mj(cl((t-.06)/.94)),kh=mj(cl((t-.1)/.9)),o={};
- for(const key of new Set([...Object.keys(A),...Object.keys(B)]))o[key]=mixv(A[key],B[key],key==='n'?kh:LIMB.has(key)?kl:k);return o}
+const PDEF={p:[0,1,0],o:[0,0,0],s:[0,0,0],n:[0,0]};
+/* 한쪽 키프레임에만 있는 몸 위치·기울기는 기본값과 섞어 부드럽게(순간이동 방지) */
+function fillDef(A,B){let A2=A,B2=B;for(const k in PDEF){if(A[k]===undefined&&B[k]!==undefined){if(A2===A)A2=Object.assign({},A);A2[k]=PDEF[k]}if(B[k]===undefined&&A[k]!==undefined){if(B2===B)B2=Object.assign({},B);B2[k]=PDEF[k]}}return [A2,B2]}
+function mixPose(A,B,t){[A,B]=unify(A,B);[A,B]=fillDef(A,B);const k=mj(t),kl=mj(cl((t-.06)/.94)),kh=mj(cl((t-.1)/.9)),o={};
+ for(const key of new Set([...Object.keys(A),...Object.keys(B)]))o[key]=key==='ik'?mixIK(A.ik,B.ik,kl):mixv(A[key],B[key],key==='n'?kh:LIMB.has(key)?kl:k);return o}
+/* 손발 목표: 형식이 다르거나 기준점이 있는 목표는 양쪽 위치를 계산해 섞음(중간에 순간이동 방지) */
+function mixIK(a,b,k){if(!a)return b;if(!b)return a;const r={};for(const K of new Set([...Object.keys(a),...Object.keys(b)])){const x=a[K],y=b[K];if(x==null||y==null){r[K]=x==null?y:x;continue}
+ if(Array.isArray(x)&&Array.isArray(y)&&typeof x[0]==='number'&&typeof y[0]==='number'&&x.length===y.length)r[K]=x.map((v,i)=>v+(y[i]-v)*k);else r[K]={mix:[x,y,k]}}return r}
 const crv=(p0,p1,p2,p3,t)=>{if(typeof p1==='number'){const a=p0===undefined?p1:p0,d=p3===undefined?p2:p3;const t2=t*t,t3=t2*t;return .5*((2*p1)+(-a+p2)*t+(2*a-5*p1+4*p2-d)*t2+(-a+3*p1-3*p2+d)*t3)}
  if(Array.isArray(p1)){if(typeof p1[0]!=='number')return t<.5?p1:p2;return p1.map((v,i)=>crv(p0&&p0[i],v,p2&&p2[i]!==undefined?p2[i]:v,p3&&p3[i],t))}
  if(p1&&typeof p1==='object'){const r={};for(const key of new Set([...Object.keys(p1),...Object.keys(p2||{})]))r[key]=crv(p0&&p0[key],p1[key]===undefined?p2[key]:p1[key],p2&&p2[key]!==undefined?p2[key]:p1[key],p3&&p3[key],t);return r}
@@ -142,10 +180,10 @@ function timeline(E){const n=E.f.length,seq=[];let T=0;
  loop.forEach((i,j)=>{const nx=loop[(j+1)%loop.length],hold=Array.isArray(E.w)?E.w[j%E.w.length]:(E.w===undefined?350:E.w),move=Array.isArray(E.d)?E.d[j%E.d.length]:(E.d||1000);
   if(hold)seq.push({a:i,b:i,s:T,e:T+hold,j});T+=hold;seq.push({a:i,b:nx,s:T,e:T+move,j});T+=move});return {seq,T,loop}}
 function poseAt(E,ms){const tl=E._tl||(E._tl=timeline(E)),t=((ms%tl.T)+tl.T)%tl.T;
- const g=tl.seq.find(x=>t>=x.s&&t<x.e)||tl.seq[0];if(g.a===g.b)return E.f[g.a];
- const u=(t-g.s)/(g.e-g.s);
- if(E.cy){const L=tl.loop,m=L.length,j=g.j;return crv(E.f[L[(j-1+m)%m]],E.f[g.a],E.f[g.b],E.f[L[(j+2)%m]],u)}
- return mixPose(E.f[g.a],E.f[g.b],u)}
+ const g=tl.seq.find(x=>t>=x.s&&t<x.e)||tl.seq[0];if(g.a===g.b)return Object.assign({},E.f[g.a],{_seg:[g.a,g.a,0]});
+ const u=(t-g.s)/(g.e-g.s);let r;
+ if(E.cy){const L=tl.loop,m=L.length,j=g.j,Q4=[E.f[L[(j-1+m)%m]],E.f[g.a],E.f[g.b],E.f[L[(j+2)%m]]];const ks=Object.keys(PDEF).filter(k=>Q4.some(q=>q[k]!==undefined));const F4=ks.length?Q4.map(q=>{const c=Object.assign({},q);ks.forEach(k=>{if(c[k]===undefined)c[k]=PDEF[k]});return c}):Q4;r=crv(F4[0],F4[1],F4[2],F4[3],u)}
+ else r=mixPose(E.f[g.a],E.f[g.b],u);r._seg=[g.a,g.b,u];return r}
 
 /* ── 강조 부위 (주황색으로 빛남) ── */
 const HS={
